@@ -3,102 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>教會司琴找譜 — 靈栖清泉 & 雲端詩歌譜庫</title>
+  <title>IseeU — 教會司琴找譜</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f8fafc;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --navy: #142b52;
-      --navy-soft: #214176;
-      --gold: #c69a45;
-      --text: #1e293b;
-      --muted: #64748b;
+      --bg: #202124;
+      --surface: #292a2d;
+      --surface-hover: #35363a;
+      --card: #2d2e31;
+      --border: #3c4043;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #8ab4f8;
+      --gold: #f6d58e;
       --line: #06c755;
       --line-dark: #05a847;
-      --shadow: 0 2px 12px rgba(15, 32, 64, 0.08);
-      --shadow-lg: 0 12px 32px rgba(15, 32, 64, 0.14);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.5);
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: "Product Sans", -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
 
-    /* Google-like landing layout */
     .app-shell {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
+
+    /* Centered Google New Tab Hero */
     .hero-header {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12vh 20px 28px;
+      padding: 15vh 20px 28px;
       transition: padding 0.25s ease;
     }
     .app-shell.has-results .hero-header {
-      padding: 16px 20px 14px;
+      padding: 14px 20px 12px;
       border-bottom: 1px solid var(--border);
-      background: #fff;
+      background: var(--bg);
       position: sticky;
       top: 0;
       z-index: 30;
     }
+
+    /* IseeU Wordmark */
     .brand-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 22px;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
       cursor: pointer;
+      user-select: none;
     }
     .app-shell.has-results .brand-row {
       margin-bottom: 12px;
     }
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
-      display: grid;
-      place-items: center;
-      color: #f6d58e;
-      font-size: 22px;
-      box-shadow: var(--shadow);
-      flex-shrink: 0;
+    .brand-logo {
+      font-size: 74px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      color: #ffffff;
+      line-height: 1;
+      display: flex;
+      align-items: baseline;
     }
-    .app-shell.has-results .brand-icon {
-      width: 34px;
-      height: 34px;
-      font-size: 17px;
-      border-radius: 10px;
+    .brand-logo .accent-u {
+      color: var(--gold);
     }
-    .brand-title {
-      font-size: 30px;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: 0.5px;
-    }
-    .app-shell.has-results .brand-title {
-      font-size: 20px;
-    }
-    .brand-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .app-shell.has-results .brand-sub {
-      display: none;
+    .app-shell.has-results .brand-logo {
+      font-size: 28px;
+      letter-spacing: -0.5px;
     }
 
-    /* Search box */
+    /* White Google Pill Search Bar */
     .search-wrap {
       width: 100%;
       max-width: 680px;
@@ -107,38 +93,42 @@
     .search-box {
       display: flex;
       align-items: center;
-      background: #fff;
-      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      border: none;
       border-radius: 999px;
       padding: 6px 8px 6px 18px;
-      box-shadow: 0 3px 14px rgba(15, 32, 64, 0.06);
-      transition: border-color 0.2s, box-shadow 0.2s;
-      gap: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      gap: 10px;
+      min-height: 50px;
     }
-    .search-box:focus-within {
-      border-color: var(--navy-soft);
-      box-shadow: 0 4px 20px rgba(20, 43, 82, 0.14);
+    .app-shell.has-results .search-box {
+      min-height: 44px;
     }
     .search-icon {
-      color: var(--muted);
+      color: #5f6368;
       font-size: 18px;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
     }
     #searchInput {
       flex: 1;
       border: none;
       outline: none;
       font-size: 16px;
-      padding: 8px 4px;
+      padding: 6px 2px;
       background: transparent;
-      color: var(--text);
+      color: #202124;
       min-width: 0;
+    }
+    #searchInput::placeholder {
+      color: #5f6368;
     }
     .clear-btn {
       display: none;
       border: none;
-      background: #f1f5f9;
-      color: var(--muted);
+      background: #f1f3f4;
+      color: #5f6368;
       width: 28px;
       height: 28px;
       border-radius: 50%;
@@ -151,40 +141,100 @@
     .clear-btn.visible { display: inline-flex; }
     .search-btn {
       border: none;
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
-      color: #fff;
+      background: #f1f3f4;
+      color: #202124;
       border-radius: 999px;
-      padding: 9px 18px;
+      padding: 8px 16px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
     }
-    .search-btn:hover { opacity: 0.94; }
+    .search-btn:hover { background: #e2e5e7; }
 
-    /* Filter chips */
-    .filters-bar {
+    /* Circular Shortcut Grid (YouTube-style row for Worship Teams) */
+    .shortcuts-grid {
       width: 100%;
-      max-width: 780px;
-      margin-top: 14px;
+      max-width: 680px;
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 10px 6px;
+      justify-items: center;
+    }
+    .app-shell.has-results .shortcuts-grid {
+      display: none;
+    }
+    .shortcut-tile {
+      width: 96px;
+      padding: 12px 6px 10px;
+      border-radius: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+    .shortcut-tile:hover {
+      background: var(--surface-hover);
+    }
+    .shortcut-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #303134;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+    .shortcut-label {
+      font-size: 13px;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.25;
+      max-width: 88px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .shortcut-count {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+
+    /* Compact filter chips when viewing results */
+    .filters-bar {
+      display: none;
+      width: 100%;
+      max-width: 1240px;
+      margin-top: 10px;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
+      justify-content: flex-start;
+      gap: 7px;
     }
     .app-shell.has-results .filters-bar {
-      margin-top: 10px;
-      justify-content: flex-start;
-      max-width: 1200px;
+      display: flex;
     }
     .chip {
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 13px;
+      padding: 5px 12px;
+      font-size: 12.5px;
       cursor: pointer;
       transition: all 0.15s;
       display: inline-flex;
@@ -192,47 +242,24 @@
       gap: 5px;
       white-space: nowrap;
     }
-    .chip:hover { border-color: var(--navy-soft); background: #f8fafc; }
+    .chip:hover { background: var(--surface-hover); }
     .chip.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-      font-weight: 600;
+      background: var(--accent);
+      color: #202124;
+      border-color: var(--accent);
+      font-weight: 700;
     }
-    .chip-count {
-      font-size: 11px;
-      opacity: 0.78;
-    }
+    .chip-count { font-size: 11px; opacity: 0.75; }
 
-    /* Quick stats / hints on landing */
-    .landing-hints {
-      text-align: center;
+    .landing-stats {
       margin-top: 22px;
+      font-size: 12.5px;
       color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-      padding: 0 16px;
+      text-align: center;
     }
-    .app-shell.has-results .landing-hints { display: none; }
-    .hint-examples {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
-    .example-link {
-      color: var(--navy-soft);
-      background: #f1f5f9;
-      padding: 4px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 13px;
-      border: none;
-    }
-    .example-link:hover { background: #e2e8f0; }
+    .app-shell.has-results .landing-stats { display: none; }
 
-    /* Main split workspace when results are shown */
+    /* Split Workspace when searching */
     .results-workspace {
       display: none;
       flex: 1;
@@ -244,7 +271,7 @@
     }
     .app-shell.has-results .results-workspace {
       display: grid;
-      grid-template-columns: minmax(300px, 420px) 1fr;
+      grid-template-columns: minmax(300px, 410px) 1fr;
       align-items: start;
     }
 
@@ -257,31 +284,28 @@
       font-size: 13px;
       color: var(--muted);
       padding: 0 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
     .result-card {
       background: var(--card);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 13px 15px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
     .result-card:hover {
-      border-color: #94a3b8;
-      box-shadow: var(--shadow);
+      background: var(--surface-hover);
+      border-color: #5f6368;
     }
     .result-card.selected {
-      border-color: var(--navy);
-      background: #f8fafc;
-      box-shadow: 0 0 0 2px rgba(20, 43, 82, 0.1);
+      border-color: var(--accent);
+      background: #303642;
+      box-shadow: 0 0 0 1px var(--accent);
     }
     .rc-title {
       font-size: 16px;
       font-weight: 700;
-      color: var(--navy);
+      color: #ffffff;
       line-height: 1.35;
       margin-bottom: 6px;
     }
@@ -297,27 +321,27 @@
       border-radius: 6px;
       font-weight: 600;
     }
-    .badge-team { background: #fef3c7; color: #92400e; }
-    .badge-key { background: #e0f2fe; color: #075985; }
-    .badge-book { background: #f1f5f9; color: #475569; }
-    .badge-pdf { background: #fee2e2; color: #991b1b; }
+    .badge-team { background: rgba(246, 213, 142, 0.16); color: var(--gold); }
+    .badge-key { background: rgba(138, 180, 248, 0.16); color: var(--accent); }
+    .badge-book { background: rgba(255, 255, 255, 0.08); color: #bdc1c6; }
+    .badge-pdf { background: rgba(242, 139, 130, 0.18); color: #f28b82; }
 
     /* Desktop Preview Pane */
     .preview-pane {
       position: sticky;
-      top: 120px;
+      top: 130px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      max-height: calc(100vh - 140px);
+      max-height: calc(100vh - 150px);
       box-shadow: var(--shadow);
     }
     .preview-header {
       padding: 14px 18px;
-      background: #fff;
+      background: var(--card);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -328,7 +352,7 @@
     .preview-title-box h2 {
       margin: 0;
       font-size: 18px;
-      color: var(--navy);
+      color: #ffffff;
     }
     .preview-title-box .sub {
       font-size: 12px;
@@ -357,21 +381,15 @@
       transition: opacity 0.15s, transform 0.1s;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
-      color: #fff;
-    }
-    .btn-line {
-      background: var(--line);
-      color: #fff;
-    }
+    .btn-primary { background: var(--accent); color: #202124; }
+    .btn-line { background: var(--line); color: #ffffff; }
     .btn-line:hover { background: var(--line-dark); }
     .btn-outline {
-      background: #fff;
-      color: var(--navy);
-      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
-    .btn-outline:hover { background: #f8fafc; }
+    .btn-outline:hover { background: var(--surface-hover); }
 
     .preview-body {
       flex: 1;
@@ -381,16 +399,14 @@
       flex-direction: column;
       align-items: center;
       gap: 14px;
-      background: #eef2f6;
+      background: #17181a;
     }
     .sheet-img {
       max-width: 100%;
       height: auto;
       border-radius: 8px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
       background: #fff;
-      transition: transform 0.15s ease;
-      transform-origin: top center;
     }
     .sheet-pdf {
       width: 100%;
@@ -399,7 +415,6 @@
       border-radius: 8px;
       background: #fff;
     }
-
     .empty-preview {
       padding: 60px 24px;
       text-align: center;
@@ -412,8 +427,9 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: var(--navy);
-      color: #fff;
+      background: #303134;
+      color: #ffffff;
+      border: 1px solid var(--border);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 14px;
@@ -426,25 +442,20 @@
       max-width: 90vw;
       text-align: center;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* Mobile Modal Sheet Viewer */
     .mobile-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: #0f172a;
+      background: #17181a;
       z-index: 80;
       flex-direction: column;
     }
-    .mobile-modal.open {
-      display: flex;
-    }
+    .mobile-modal.open { display: flex; }
     .mm-header {
-      background: #fff;
+      background: var(--card);
       padding: 12px 14px;
       display: flex;
       align-items: center;
@@ -455,7 +466,7 @@
     .mm-title {
       font-size: 15px;
       font-weight: 800;
-      color: var(--navy);
+      color: #ffffff;
       line-height: 1.3;
       flex: 1;
       min-width: 0;
@@ -471,7 +482,7 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      background: #1e293b;
+      background: #17181a;
     }
     .mm-body img {
       width: 100%;
@@ -480,7 +491,7 @@
       background: #fff;
     }
     .mm-footer {
-      background: #fff;
+      background: var(--card);
       padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
       display: flex;
@@ -499,43 +510,37 @@
         padding: 12px 14px 30px;
       }
       .preview-pane { display: none; }
-      .hero-header { padding: 10vh 16px 24px; }
-      .brand-title { font-size: 25px; }
+      .hero-header { padding: 11vh 16px 24px; }
+      .brand-logo { font-size: 56px; }
+      .shortcuts-grid { grid-template-columns: repeat(4, 1fr); gap: 8px 2px; }
+      .shortcut-tile { width: 100%; padding: 10px 2px; }
     }
   </style>
 </head>
 <body>
   <div id="appShell" class="app-shell">
     <header class="hero-header">
-      <div class="brand-row" onclick="resetHome()" title="回到首頁">
-        <div class="brand-icon">🎹</div>
-        <div>
-          <div class="brand-title">教會司琴找譜</div>
-          <div class="brand-sub">優先收錄「愛讚美 · 靈栖清泉制譜團隊」與教會雲端歌譜庫</div>
-        </div>
+      <div class="brand-row" onclick="resetHome()" title="回到 IseeU 首頁">
+        <div class="brand-logo">Isee<span class="accent-u">U</span></div>
       </div>
 
       <div class="search-wrap">
         <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input id="searchInput" type="search" placeholder="輸入詩歌名稱、團體或英文歌名（繁簡皆可）…" autocomplete="off" />
+          <span class="search-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </span>
+          <input id="searchInput" type="search" placeholder="搜尋 IseeU 歌譜（歌名、團體、調性、繁簡皆可）" autocomplete="off" />
           <button id="clearBtn" class="clear-btn" type="button" title="清除">✕</button>
-          <button id="searchBtn" class="search-btn" type="button">找譜</button>
+          <button id="searchBtn" class="search-btn" type="button">🎹 找譜</button>
         </div>
       </div>
 
+      <!-- Google New Tab Style Circular Shortcuts for Worship Teams -->
+      <div id="shortcutsGrid" class="shortcuts-grid"></div>
+      <div id="landingStats" class="landing-stats">載入雲端譜庫中…</div>
+
+      <!-- Compact Filter Chips when viewing search results -->
       <div id="filtersBar" class="filters-bar"></div>
-
-      <div class="landing-hints">
-        <div id="statsSummary">載入雲端譜庫統計中…</div>
-        <div class="hint-examples">
-          <button class="example-link" type="button" onclick="quickSearch('牽引我心')">牽引我心</button>
-          <button class="example-link" type="button" onclick="quickSearch('你是偉大神')">你是偉大神</button>
-          <button class="example-link" type="button" onclick="quickSearch('讚美之泉')">讚美之泉</button>
-          <button class="example-link" type="button" onclick="quickSearch('奇異恩典')">奇異恩典</button>
-          <button class="example-link" type="button" onclick="quickSearch('你的愛不離不棄')">你的愛不離不棄</button>
-        </div>
-      </div>
     </header>
 
     <main class="results-workspace">
@@ -567,8 +572,9 @@
     const searchInput = document.getElementById("searchInput");
     const clearBtn = document.getElementById("clearBtn");
     const searchBtn = document.getElementById("searchBtn");
+    const shortcutsGrid = document.getElementById("shortcutsGrid");
+    const landingStats = document.getElementById("landingStats");
     const filtersBar = document.getElementById("filtersBar");
-    const statsSummary = document.getElementById("statsSummary");
     const resultsMeta = document.getElementById("resultsMeta");
     const resultsList = document.getElementById("resultsList");
     const previewPane = document.getElementById("previewPane");
@@ -578,11 +584,33 @@
     const mmFooter = document.getElementById("mmFooter");
     const toastEl = document.getElementById("toast");
 
+    const GROUP_STYLE = {
+      "單單敬拜詩歌 (PDF)": { icon: "📖", color: "#ef4444", short: "單單敬拜" },
+      "讚美之泉": { icon: "💧", color: "#3b82f6", short: "讚美之泉" },
+      "約書亞樂團": { icon: "🔥", color: "#f59e0b", short: "約書亞" },
+      "小羊詩歌": { icon: "🐑", color: "#10b981", short: "小羊詩歌" },
+      "生命河靈糧堂": { icon: "🌊", color: "#06b6d4", short: "生命河" },
+      "以斯拉": { icon: "🎵", color: "#a855f7", short: "以斯拉" },
+      "泥土音樂": { icon: "🌱", color: "#d97706", short: "泥土音樂" },
+      "我心旋律": { icon: "❤️", color: "#f43f5e", short: "我心旋律" },
+      "天韻合唱團": { icon: "🎶", color: "#ec4899", short: "天韻" },
+      "新心音樂": { icon: "✨", color: "#8b5cf6", short: "新心音樂" },
+      "角聲使團": { icon: "🎺", color: "#14b8a6", short: "角聲使團" },
+      "有情天": { icon: "☀️", color: "#eab308", short: "有情天" },
+      "基恩敬拜": { icon: "🙏", color: "#6366f1", short: "基恩敬拜" },
+      "CHC 城市豐收": { icon: "🏙️", color: "#0ea5e9", short: "CHC" },
+      "歐美敬拜團隊": { icon: "🎸", color: "#64748b", short: "歐美敬拜" },
+      "傳統聖詩／讚美詩": { icon: "✝️", color: "#ca8a04", short: "傳統聖詩" },
+      "主日PPT小工具": { icon: "🖥️", color: "#22c55e", short: "PPT雲端" },
+      "其他／綜合詩歌": { icon: "🎼", color: "#71717a", short: "其他詩歌" },
+    };
+
     let activeGroup = "";
-    let activeKey = "";
+    let showAllShortcuts = false;
     let currentItems = [];
     let selectedItem = null;
     let searchTimer = null;
+    let statsData = { total: 0, groups: [] };
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -612,30 +640,66 @@
     function resetHome() {
       searchInput.value = "";
       activeGroup = "";
-      activeKey = "";
       clearBtn.classList.remove("visible");
       appShell.classList.remove("has-results");
       resultsList.innerHTML = "";
+      renderShortcuts();
       renderFilterChips();
       searchInput.focus();
     }
-
-    function quickSearch(q) {
-      searchInput.value = q;
-      clearBtn.classList.add("visible");
-      runSearch();
-    }
-
-    let statsData = { total: 0, groups: [], songbooks: [], keys: [] };
 
     async function loadStats() {
       try {
         const res = await fetch("/api/stats");
         statsData = await res.json();
-        statsSummary.textContent = `目前雲端譜庫共收錄 ${statsData.total.toLocaleString()} 份歌譜`;
+        landingStats.textContent = `IseeU 雲端譜庫共收錄 ${statsData.total.toLocaleString()} 份歌譜（優先整合靈栖清泉與敬拜部精選）`;
+        renderShortcuts();
         renderFilterChips();
       } catch (e) {
-        statsSummary.textContent = "雲端譜庫連線中…";
+        landingStats.textContent = "雲端譜庫連線中…";
+      }
+    }
+
+    function renderShortcuts() {
+      shortcutsGrid.innerHTML = "";
+      const groups = statsData.groups || [];
+      const visible = showAllShortcuts ? groups : groups.slice(0, 7);
+
+      visible.forEach(grp => {
+        const st = GROUP_STYLE[grp.name] || { icon: "🎼", color: "#5f6368", short: grp.name };
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "shortcut-tile";
+        tile.title = `${grp.name}（${grp.count} 首）`;
+        tile.innerHTML = `
+          <div class="shortcut-circle" style="box-shadow: inset 0 0 0 2px ${st.color}55;">
+            <span>${st.icon}</span>
+          </div>
+          <div class="shortcut-label">${escapeHtml(st.short)}</div>
+          <div class="shortcut-count">${grp.count}</div>
+        `;
+        tile.onclick = () => {
+          activeGroup = grp.name;
+          renderFilterChips();
+          runSearch();
+        };
+        shortcutsGrid.appendChild(tile);
+      });
+
+      if (!showAllShortcuts && groups.length > 7) {
+        const moreTile = document.createElement("button");
+        moreTile.type = "button";
+        moreTile.className = "shortcut-tile";
+        moreTile.innerHTML = `
+          <div class="shortcut-circle"><span>＋</span></div>
+          <div class="shortcut-label">更多團體</div>
+          <div class="shortcut-count">${groups.length - 7} 個</div>
+        `;
+        moreTile.onclick = () => {
+          showAllShortcuts = true;
+          renderShortcuts();
+        };
+        shortcutsGrid.appendChild(moreTile);
       }
     }
 
@@ -668,7 +732,7 @@
 
     async function runSearch() {
       const q = searchInput.value.trim();
-      if (!q && !activeGroup && !activeKey) {
+      if (!q && !activeGroup) {
         appShell.classList.remove("has-results");
         return;
       }
@@ -677,7 +741,6 @@
 
       const params = new URLSearchParams({ q, limit: "40" });
       if (activeGroup) params.set("group", activeGroup);
-      if (activeKey) params.set("key", activeKey);
 
       try {
         const res = await fetch(`/api/scores/search?${params.toString()}`);
@@ -693,7 +756,7 @@
     function renderResults() {
       resultsList.innerHTML = "";
       if (!currentItems.length) {
-        resultsList.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border-radius:14px;">找不到符合「${escapeHtml(searchInput.value)}」的歌譜，試試看簡短關鍵字或切換譜庫篩選。</div>`;
+        resultsList.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border-radius:14px;">找不到符合「${escapeHtml(searchInput.value)}」的歌譜，試試看簡短關鍵字或切換團體分類。</div>`;
         previewPane.innerHTML = `<div class="empty-preview">沒有可預覽的歌譜</div>`;
         return;
       }
@@ -714,7 +777,6 @@
         card.onclick = () => selectScore(item);
         resultsList.appendChild(card);
 
-        // On desktop, auto-preview the first result immediately
         if (idx === 0 && !isMobileViewport()) {
           selectScore(item, false);
         }
@@ -777,7 +839,7 @@
         if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
           await navigator.share({
             title: item.title,
-            text: `🎹 分享歌譜：${item.title}${item.key_signature ? `（${item.key_signature}）` : ""}`,
+            text: `🎹 IseeU 分享歌譜：${item.title}${item.key_signature ? `（${item.key_signature}）` : ""}`,
             files,
           });
           showToast("✅ 已開啟分享選單");
@@ -787,12 +849,11 @@
         if (err && err.name === "AbortError") return;
       }
 
-      // Fallback: share URL via LINE or download
       if (typeof navigator.share === "function") {
         try {
           await navigator.share({
             title: item.title,
-            text: `🎹 歌譜：${item.title}`,
+            text: `🎹 IseeU 歌譜：${item.title}`,
             url: urls[0],
           });
           return;
@@ -806,7 +867,7 @@
 
     function renderDesktopPreview(item) {
       const urls = item.file_urls || [];
-      const metaParts = [item.team, item.songbook, item.key_signature].filter(Boolean).join(" · ");
+      const metaParts = [item.group_name, item.songbook, item.key_signature].filter(Boolean).join(" · ");
 
       let bodyHtml = "";
       if (!urls.length) {
@@ -824,7 +885,7 @@
             <div class="sub">${escapeHtml(metaParts)}</div>
           </div>
           <div class="preview-actions">
-            ${item.source_url ? `<a class="btn btn-outline" href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener">原網頁 ↗</a>` : ""}
+            ${item.source_url && item.source_url.includes("zanmei.ai") ? `<a class="btn btn-outline" href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener">原網頁 ↗</a>` : ""}
             <button type="button" class="btn btn-primary desktop-only-dl" id="desktopDlBtn">📥 下載歌譜</button>
             <button type="button" class="btn btn-line mobile-only-share" id="desktopLineBtn">📤 分享到 LINE</button>
           </div>
@@ -842,7 +903,7 @@
       const urls = item.file_urls || [];
       mmTitle.textContent = item.title + (item.key_signature ? `（${item.key_signature}）` : "");
       if (!urls.length) {
-        mmBody.innerHTML = `<div style="color:#cbd5e1;padding:40px 16px;">尚無歌譜檔案</div>`;
+        mmBody.innerHTML = `<div style="color:#9aa0a6;padding:40px 16px;">尚無歌譜檔案</div>`;
       } else if (item.file_type === "pdf" || urls[0].toLowerCase().endsWith(".pdf")) {
         mmBody.innerHTML = urls.map(u => `<iframe class="sheet-pdf" style="height:75vh;" src="${proxyUrl(u, false, item.title)}"></iframe>`).join("");
       } else {
