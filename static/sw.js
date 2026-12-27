@@ -1,6 +1,6 @@
-const SHELL_CACHE = "iseeu-shell-v1";
-const DATA_CACHE = "iseeu-data-v1";
-const SHEET_CACHE = "iseeu-sheets-v1";
+const SHELL_CACHE = "iseeu-shell-v2";
+const DATA_CACHE = "iseeu-data-v2";
+const SHEET_CACHE = "iseeu-sheets-v2";
 
 const SHELL_URLS = [
   "/",
