@@ -57,7 +57,7 @@ if SUPABASE_URL:
 
 CACHE_TTL_SECONDS = 300
 _CACHE_LOCK = threading.Lock()
-_SCORES_CACHE = {"loaded_at": 0.0, "rows": []}
+_SCORES_CACHE = {"loaded_at": 0.0, "rows": [], "refreshing": False}
 
 
 def is_supabase_enabled():
@@ -148,15 +148,9 @@ def _enrich_row(r):
     }
 
 
-def load_all_scores(force=False):
-    with _CACHE_LOCK:
-        now = time.time()
-        if not force and _SCORES_CACHE["rows"] and (now - _SCORES_CACHE["loaded_at"] < CACHE_TTL_SECONDS):
-            return _SCORES_CACHE["rows"]
-
+def _fetch_scores_from_supabase():
     if not is_supabase_enabled():
         return []
-
     rows = []
     offset = 0
     while True:
@@ -171,10 +165,41 @@ def load_all_scores(force=False):
         if len(batch) < 1000:
             break
         offset += 1000
+    return rows
 
+
+def _background_refresh():
+    try:
+        rows = _fetch_scores_from_supabase()
+        with _CACHE_LOCK:
+            _SCORES_CACHE["loaded_at"] = time.time()
+            _SCORES_CACHE["rows"] = rows
+    except Exception:
+        pass
+    finally:
+        with _CACHE_LOCK:
+            _SCORES_CACHE["refreshing"] = False
+
+
+def load_all_scores(force=False):
+    with _CACHE_LOCK:
+        now = time.time()
+        has_rows = bool(_SCORES_CACHE["rows"])
+        is_fresh = has_rows and (now - _SCORES_CACHE["loaded_at"] < CACHE_TTL_SECONDS)
+        if not force and is_fresh:
+            return _SCORES_CACHE["rows"]
+        if not force and has_rows:
+            # Stale-while-revalidate: return cached rows immediately and refresh in background
+            if not _SCORES_CACHE["refreshing"]:
+                _SCORES_CACHE["refreshing"] = True
+                threading.Thread(target=_background_refresh, daemon=True).start()
+            return _SCORES_CACHE["rows"]
+
+    rows = _fetch_scores_from_supabase()
     with _CACHE_LOCK:
         _SCORES_CACHE["loaded_at"] = time.time()
         _SCORES_CACHE["rows"] = rows
+        _SCORES_CACHE["refreshing"] = False
     return rows
 
 
@@ -417,6 +442,8 @@ def main():
     args = parser.parse_args()
 
     os.makedirs(STATIC_DIR, exist_ok=True)
+    # Pre-warm Supabase cache on startup so first search/stats request is instant
+    threading.Thread(target=_background_refresh, daemon=True).start()
     server = ThreadingHTTPServer((args.host, args.port), SheetFinderHandler)
     print(f"Church Sheet Finder listening on http://{args.host}:{args.port}")
     try:
