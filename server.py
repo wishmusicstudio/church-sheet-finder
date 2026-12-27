@@ -222,7 +222,7 @@ def _public_row(r):
     }
 
 
-def search_scores(query="", songbook="", group="", key_filter="", limit=40):
+def search_scores(query="", songbook="", group="", key_filter="", limit=40, offset=0):
     rows = load_all_scores()
     q_raw = (query or "").strip()
     q_norm = normalize_key(q_raw)
@@ -261,7 +261,9 @@ def search_scores(query="", songbook="", group="", key_filter="", limit=40):
             results.append((rank, r["priority"], len(r["title"]), r))
 
     results.sort(key=lambda item: (item[0], item[1], item[2]))
-    return [_public_row(item[3]) for item in results[:limit]], len(results)
+    total = len(results)
+    sliced = results[offset : offset + limit]
+    return [_public_row(item[3]) for item in sliced], total
 
 
 _GROUP_ORDER = [
@@ -368,10 +370,20 @@ class SheetFinderHandler(BaseHTTPRequestHandler):
             except ValueError:
                 limit = 40
             try:
-                items, total_matched = search_scores(q, sb, grp, kf, limit)
+                offset = max(0, int((qs.get("offset") or ["0"])[0]))
+            except ValueError:
+                offset = 0
+            try:
+                items, total_matched = search_scores(q, sb, grp, kf, limit, offset)
                 self._send_json(
                     HTTPStatus.OK,
-                    {"items": items, "total_matched": total_matched, "query": q},
+                    {
+                        "items": items,
+                        "total_matched": total_matched,
+                        "offset": offset,
+                        "has_more": (offset + len(items)) < total_matched,
+                        "query": q,
+                    },
                 )
             except Exception as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
