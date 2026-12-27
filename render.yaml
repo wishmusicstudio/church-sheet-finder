@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: church-sheet-finder
+    env: docker
+    plan: free
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: song-sheets
