@@ -427,6 +427,25 @@ class SheetFinderHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.BAD_GATEWAY, {"error": f"讀取譜面失敗：{exc}"})
             return
 
+        if path in ("/apple-touch-icon.png", "/apple-touch-icon-precomposed.png", "/favicon.ico"):
+            icon_name = "icon-180.png" if "apple" in path else "icon-192.png"
+            icon_path = os.path.join(STATIC_DIR, icon_name)
+            if os.path.exists(icon_path):
+                self._send_file(icon_path, "image/png")
+                return
+
+        if path.startswith("/static/"):
+            rel = path[len("/static/"):].lstrip("/")
+            if rel and ".." not in rel and "/" not in rel:
+                fpath = os.path.join(STATIC_DIR, rel)
+                if os.path.isfile(fpath):
+                    if rel.endswith(".json"):
+                        ctype = "application/manifest+json; charset=utf-8"
+                    else:
+                        ctype = mimetypes.guess_type(fpath)[0] or "application/octet-stream"
+                    self._send_file(fpath, ctype)
+                    return
+
         if path == "/" or path == "/index.html":
             index_path = os.path.join(STATIC_DIR, "index.html")
             if os.path.exists(index_path):
