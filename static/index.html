@@ -791,7 +791,7 @@
       return `/api/proxy-file?${params.toString()}`;
     }
 
-    function resetHome() {
+    function resetHome(fromHistory = false) {
       searchInput.value = "";
       activeGroup = "";
       showAllShortcuts = false;
@@ -800,6 +800,9 @@
       resultsList.innerHTML = "";
       renderShortcuts();
       renderActiveFilter();
+      if (!fromHistory && (location.hash === "#results" || location.hash === "#sheet")) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
       searchInput.focus();
     }
 
@@ -976,8 +979,8 @@
         return;
       }
       appShell.classList.add("has-results");
-      if (!history.state || history.state.view !== "results") {
-        history.pushState({ view: "results" }, "");
+      if (location.hash !== "#results" && location.hash !== "#sheet") {
+        history.pushState({ view: "results" }, "", "#results");
       }
       renderActiveFilter();
 
@@ -1223,6 +1226,8 @@
       if (lineBtn) lineBtn.onclick = () => shareToLine(item);
     }
 
+    let _modalClosedAt = 0;
+
     function openMobileModal(item) {
       mmTitle.textContent = item.title + (item.key_signature ? `（${item.key_signature}）` : "");
       renderSheetMedia(mmBody, item, true);
@@ -1234,41 +1239,47 @@
 
       mobileModal.classList.add("open");
       document.body.style.overflow = "hidden";
+      if (location.hash !== "#sheet") {
+        history.pushState({ view: "sheet" }, "", "#sheet");
+      }
     }
 
-    let _modalClosedAt = 0;
-
-    function closeMobileModal() {
+    function closeMobileModal(fromHistory = false) {
       if (!mobileModal.classList.contains("open")) return;
       _modalClosedAt = Date.now();
       mobileModal.classList.remove("open");
       document.body.style.overflow = "";
+      if (!fromHistory && location.hash === "#sheet") {
+        history.replaceState({ view: "results" }, "", "#results");
+      }
     }
 
     function goBackOneStep() {
       if (mobileModal.classList.contains("open")) {
-        closeMobileModal();
+        closeMobileModal(false);
       } else if (appShell.classList.contains("has-results")) {
-        if (Date.now() - _modalClosedAt < 1200) return;
-        resetHome();
+        if (Date.now() - _modalClosedAt < 2500) return;
+        resetHome(false);
       }
     }
 
-    // Support browser Back button / iOS & Android edge-swipe without double-jumping to Home
-    window.addEventListener("popstate", () => {
-      if (mobileModal.classList.contains("open")) {
-        closeMobileModal();
-        history.pushState({ view: "results" }, "");
+    function handleHistoryNav() {
+      const h = location.hash;
+      if (h !== "#sheet" && mobileModal.classList.contains("open")) {
+        closeMobileModal(true);
         return;
       }
-      if (appShell.classList.contains("has-results")) {
-        if (Date.now() - _modalClosedAt < 1200) {
-          history.pushState({ view: "results" }, "");
+      if (!h && appShell.classList.contains("has-results")) {
+        if (Date.now() - _modalClosedAt < 2500) {
+          history.pushState({ view: "results" }, "", "#results");
           return;
         }
-        resetHome();
+        resetHome(true);
       }
-    });
+    }
+
+    window.addEventListener("popstate", handleHistoryNav);
+    window.addEventListener("hashchange", handleHistoryNav);
 
     // Support left-to-right swipe to go back one step
     let _swipeStartX = 0;
