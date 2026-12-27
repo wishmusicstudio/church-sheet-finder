@@ -951,7 +951,7 @@
           </div>
           <div class="preview-actions">
             <button type="button" class="btn btn-primary desktop-only-dl" id="desktopDlBtn">下載歌譜</button>
-            <button type="button" class="btn btn-line mobile-only-share" id="desktopLineBtn">分享到 LINE</button>
+            <button type="button" class="btn btn-line mobile-only-share" id="desktopLineBtn">分享 / 下載</button>
           </div>
         </div>
         <div class="preview-body">${bodyHtml}</div>
@@ -975,11 +975,9 @@
       }
 
       mmFooter.innerHTML = `
-        <button type="button" class="btn btn-line" style="flex:1.4;min-height:46px;font-size:15px;" id="mmShareBtn">分享到 LINE</button>
-        <button type="button" class="btn btn-primary" style="flex:1;min-height:46px;font-size:15px;" id="mmSaveBtn">存入相簿</button>
+        <button type="button" class="btn btn-primary" style="flex:1;min-height:46px;font-size:15px;" id="mmShareDlBtn">分享 / 下載</button>
       `;
-      document.getElementById("mmShareBtn").onclick = () => shareToLine(item);
-      document.getElementById("mmSaveBtn").onclick = () => saveToPhotos(item);
+      document.getElementById("mmShareDlBtn").onclick = () => shareToLine(item);
 
       mobileModal.classList.add("open");
       document.body.style.overflow = "hidden";
