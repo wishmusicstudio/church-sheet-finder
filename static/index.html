@@ -578,7 +578,7 @@
     const mmFooter = document.getElementById("mmFooter");
     const toastEl = document.getElementById("toast");
 
-    let activeSongbook = "";
+    let activeGroup = "";
     let activeKey = "";
     let currentItems = [];
     let selectedItem = null;
@@ -611,7 +611,7 @@
 
     function resetHome() {
       searchInput.value = "";
-      activeSongbook = "";
+      activeGroup = "";
       activeKey = "";
       clearBtn.classList.remove("visible");
       appShell.classList.remove("has-results");
@@ -626,7 +626,7 @@
       runSearch();
     }
 
-    let statsData = { total: 0, songbooks: [], keys: [] };
+    let statsData = { total: 0, groups: [], songbooks: [], keys: [] };
 
     async function loadStats() {
       try {
@@ -643,22 +643,22 @@
       filtersBar.innerHTML = "";
       const allChip = document.createElement("button");
       allChip.type = "button";
-      allChip.className = "chip" + (!activeSongbook ? " active" : "");
-      allChip.innerHTML = `全部譜庫 <span class="chip-count">${statsData.total || ""}</span>`;
+      allChip.className = "chip" + (!activeGroup ? " active" : "");
+      allChip.innerHTML = `全部團體 <span class="chip-count">${statsData.total || ""}</span>`;
       allChip.onclick = () => {
-        activeSongbook = "";
+        activeGroup = "";
         renderFilterChips();
         if (appShell.classList.contains("has-results") || searchInput.value.trim()) runSearch();
       };
       filtersBar.appendChild(allChip);
 
-      for (const sb of (statsData.songbooks || [])) {
+      for (const grp of (statsData.groups || [])) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "chip" + (activeSongbook === sb.name ? " active" : "");
-        btn.innerHTML = `${escapeHtml(sb.name)} <span class="chip-count">${sb.count}</span>`;
+        btn.className = "chip" + (activeGroup === grp.name ? " active" : "");
+        btn.innerHTML = `${escapeHtml(grp.name)} <span class="chip-count">${grp.count}</span>`;
         btn.onclick = () => {
-          activeSongbook = activeSongbook === sb.name ? "" : sb.name;
+          activeGroup = activeGroup === grp.name ? "" : grp.name;
           renderFilterChips();
           runSearch();
         };
@@ -668,7 +668,7 @@
 
     async function runSearch() {
       const q = searchInput.value.trim();
-      if (!q && !activeSongbook && !activeKey) {
+      if (!q && !activeGroup && !activeKey) {
         appShell.classList.remove("has-results");
         return;
       }
@@ -676,7 +676,7 @@
       resultsMeta.textContent = "搜尋中…";
 
       const params = new URLSearchParams({ q, limit: "40" });
-      if (activeSongbook) params.set("songbook", activeSongbook);
+      if (activeGroup) params.set("group", activeGroup);
       if (activeKey) params.set("key", activeKey);
 
       try {
@@ -702,7 +702,7 @@
         const card = document.createElement("div");
         card.className = "result-card" + (selectedItem && selectedItem.id === item.id ? " selected" : "");
         const badges = [];
-        if (item.team) badges.push(`<span class="badge badge-team">${escapeHtml(item.team)}</span>`);
+        if (item.group_name) badges.push(`<span class="badge badge-team">${escapeHtml(item.group_name)}</span>`);
         if (item.key_signature) badges.push(`<span class="badge badge-key">${escapeHtml(item.key_signature)}</span>`);
         if (item.songbook) badges.push(`<span class="badge badge-book">${escapeHtml(item.songbook)}</span>`);
         if (item.file_type === "pdf") badges.push(`<span class="badge badge-pdf">PDF</span>`);
