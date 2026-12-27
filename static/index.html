@@ -1011,18 +1011,54 @@
       downloadScore(item);
     }
 
-    function renderDesktopPreview(item) {
+    function renderSheetMedia(container, item, isMobile = false) {
       const urls = item.file_urls || [];
-      const metaParts = [item.group_name, item.songbook, item.key_signature].filter(Boolean).join(" · ");
-
-      let bodyHtml = "";
+      container.innerHTML = "";
       if (!urls.length) {
-        bodyHtml = `<div class="empty-preview">尚無歌譜圖片或 PDF</div>`;
-      } else if (item.file_type === "pdf" || urls[0].toLowerCase().endsWith(".pdf")) {
-        bodyHtml = urls.map(u => `<iframe class="sheet-pdf" src="${proxyUrl(u, false, item.title)}"></iframe>`).join("");
-      } else {
-        bodyHtml = urls.map((u, idx) => `<img class="sheet-img" src="${proxyUrl(u, false, buildSafeFilename(item, idx))}" alt="${escapeHtml(item.title)}" loading="lazy" />`).join("");
+        container.innerHTML = `<div class="empty-preview">尚無歌譜圖片或 PDF</div>`;
+        return;
       }
+
+      const loader = document.createElement("div");
+      loader.className = "loading-box";
+      loader.style.cssText = "margin:24px auto;max-width:300px;width:100%;";
+      loader.innerHTML = `<div class="spinner"></div><div>歌譜搜尋中…</div>`;
+      container.appendChild(loader);
+      showToast("歌譜搜尋中…");
+
+      let remaining = urls.length;
+      const onDone = () => {
+        remaining -= 1;
+        if (loader.parentNode) loader.remove();
+        if (remaining <= 0) {
+          toastEl.classList.remove("show");
+        }
+      };
+
+      const isPdf = item.file_type === "pdf" || urls[0].toLowerCase().endsWith(".pdf");
+      urls.forEach((u, idx) => {
+        if (isPdf) {
+          const frame = document.createElement("iframe");
+          frame.className = "sheet-pdf";
+          if (isMobile) frame.style.height = "75vh";
+          frame.src = proxyUrl(u, false, item.title);
+          frame.onload = onDone;
+          frame.onerror = onDone;
+          container.appendChild(frame);
+        } else {
+          const img = document.createElement("img");
+          if (!isMobile) img.className = "sheet-img";
+          img.alt = item.title;
+          img.src = proxyUrl(u, false, buildSafeFilename(item, idx));
+          img.onload = onDone;
+          img.onerror = onDone;
+          container.appendChild(img);
+        }
+      });
+    }
+
+    function renderDesktopPreview(item) {
+      const metaParts = [item.group_name, item.songbook, item.key_signature].filter(Boolean).join(" · ");
 
       previewPane.innerHTML = `
         <div class="preview-header">
@@ -1035,8 +1071,10 @@
             <button type="button" class="btn btn-line mobile-only-share" id="desktopLineBtn">分享 / 下載</button>
           </div>
         </div>
-        <div class="preview-body">${bodyHtml}</div>
+        <div class="preview-body" id="desktopPreviewBody"></div>
       `;
+
+      renderSheetMedia(document.getElementById("desktopPreviewBody"), item, false);
 
       const dlBtn = document.getElementById("desktopDlBtn");
       if (dlBtn) dlBtn.onclick = () => downloadScore(item);
@@ -1045,15 +1083,8 @@
     }
 
     function openMobileModal(item) {
-      const urls = item.file_urls || [];
       mmTitle.textContent = item.title + (item.key_signature ? `（${item.key_signature}）` : "");
-      if (!urls.length) {
-        mmBody.innerHTML = `<div style="color:#9aa0a6;padding:40px 16px;">尚無歌譜檔案</div>`;
-      } else if (item.file_type === "pdf" || urls[0].toLowerCase().endsWith(".pdf")) {
-        mmBody.innerHTML = urls.map(u => `<iframe class="sheet-pdf" style="height:75vh;" src="${proxyUrl(u, false, item.title)}"></iframe>`).join("");
-      } else {
-        mmBody.innerHTML = urls.map((u, idx) => `<img src="${proxyUrl(u, false, buildSafeFilename(item, idx))}" alt="${escapeHtml(item.title)}" />`).join("");
-      }
+      renderSheetMedia(mmBody, item, true);
 
       mmFooter.innerHTML = `
         <button type="button" class="btn btn-primary" style="flex:1;min-height:46px;font-size:15px;" id="mmShareDlBtn">分享 / 下載</button>
