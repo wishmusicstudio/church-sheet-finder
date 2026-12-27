@@ -427,7 +427,7 @@ class SheetFinderHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.BAD_GATEWAY, {"error": f"讀取譜面失敗：{exc}"})
             return
 
-        if path in ("/manifest.json", "/icon-180.png", "/icon-192.png", "/icon-512.png", "/sb-search.js"):
+        if path in ("/manifest.json", "/icon-180.png", "/icon-192.png", "/icon-512.png", "/sb-search.js", "/sw.js"):
             fpath = os.path.join(STATIC_DIR, path.lstrip("/"))
             if os.path.isfile(fpath):
                 if path.endswith(".json"):
