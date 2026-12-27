@@ -82,6 +82,40 @@ def supabase_request(method, path, payload=None, extra_headers=None, raw_bytes=N
         return json.loads(raw.decode("utf-8")) if raw else None
 
 
+_WORSHIP_GROUP_RULES = [
+    ("讚美之泉", ["赞美之泉", "讚美之泉", "stream of praise"]),
+    ("約書亞樂團", ["约书亚", "約書亞", "joshua band"]),
+    ("小羊詩歌", ["小羊诗歌", "小羊詩歌", "小羊"]),
+    ("生命河靈糧堂", ["生命河"]),
+    ("以斯拉", ["以斯拉"]),
+    ("泥土音樂", ["泥土音乐", "泥土音樂", "泥土"]),
+    ("我心旋律", ["我心旋律"]),
+    ("天韻合唱團", ["天韵", "天韻"]),
+    ("新心音樂", ["新心"]),
+    ("角聲使團", ["角声", "角聲"]),
+    ("有情天", ["有情天"]),
+    ("基恩敬拜", ["基恩"]),
+    ("CHC 城市豐收", ["chc", "城市丰收", "城市豐收"]),
+    ("歐美敬拜團隊", ["hillsong", "bethel", "elevation", "jesus culture", "planetshakers", "maverick city", "passion", "chris tomlin", "matt redman", "phil wickham", "kari jobe"]),
+]
+
+
+def _infer_worship_group(title, raw_title, artist, songbook):
+    """Classify a score into a canonical worship team / group in Traditional Chinese."""
+    hay = f"{artist} {title} {raw_title}".lower()
+    for group_name, keywords in _WORSHIP_GROUP_RULES:
+        if any(kw in hay for kw in keywords):
+            return group_name
+    sb_lower = (songbook or "").lower()
+    if "單單敬拜" in sb_lower or "单单敬拜" in sb_lower:
+        return "單單敬拜詩歌 (PDF)"
+    if "新编赞美诗" in sb_lower or "古典赞美诗" in sb_lower or "新編讚美詩" in sb_lower or "古典讚美詩" in sb_lower:
+        return "傳統聖詩／讚美詩"
+    if "主日ppt" in sb_lower:
+        return "主日PPT小工具"
+    return "其他／綜合詩歌"
+
+
 def _enrich_row(r):
     title = (r.get("title") or "").strip()
     artist = (r.get("artist") or "").strip()
@@ -89,8 +123,9 @@ def _enrich_row(r):
     team = (r.get("team") or "").strip()
     key_sig = (r.get("key_signature") or "").strip()
     raw_title = (r.get("raw_title") or "").strip()
+    group_name = _infer_worship_group(title, raw_title, artist, songbook)
     norm = (r.get("normalized_key") or "").strip() or normalize_key(title)
-    norm_extra = normalize_key(f"{title} {raw_title} {artist} {songbook} {team} {key_sig}")
+    norm_extra = normalize_key(f"{title} {raw_title} {artist} {group_name} {songbook} {team} {key_sig}")
     display_title = to_traditional(title)
     return {
         "id": r.get("id"),
@@ -99,9 +134,10 @@ def _enrich_row(r):
         "raw_title": raw_title,
         "normalized_key": norm,
         "_search_blob": norm_extra,
-        "_search_lower": f"{title} {display_title} {raw_title} {artist} {key_sig} {songbook} {team}".lower(),
+        "_search_lower": f"{title} {display_title} {raw_title} {artist} {group_name} {key_sig} {songbook} {team}".lower(),
         "artist": artist,
         "artist_trad": to_traditional(artist),
+        "group_name": group_name,
         "key_signature": to_traditional(key_sig),
         "score_type": to_traditional(r.get("score_type") or "和弦簡譜"),
         "team": to_traditional(team),
@@ -150,6 +186,7 @@ def _public_row(r):
         "title": r["display_title"],
         "raw_title": r["raw_title"],
         "artist": r["artist_trad"],
+        "group_name": r["group_name"],
         "key_signature": r["key_signature"],
         "score_type": r["score_type"],
         "team": r["team"],
@@ -162,17 +199,20 @@ def _public_row(r):
     }
 
 
-def search_scores(query="", songbook="", key_filter="", limit=40):
+def search_scores(query="", songbook="", group="", key_filter="", limit=40):
     rows = load_all_scores()
     q_raw = (query or "").strip()
     q_norm = normalize_key(q_raw)
     q_lower = q_raw.lower()
     sb_filter = (songbook or "").strip()
+    grp_filter = (group or "").strip()
     k_filter = (key_filter or "").strip().lower()
 
     results = []
     for r in rows:
         if sb_filter and r["songbook"] != sb_filter:
+            continue
+        if grp_filter and r["group_name"] != grp_filter:
             continue
         if k_filter and k_filter not in r["key_signature"].lower():
             continue
@@ -201,20 +241,51 @@ def search_scores(query="", songbook="", key_filter="", limit=40):
     return [_public_row(item[3]) for item in results[:limit]], len(results)
 
 
+_GROUP_ORDER = [
+    "單單敬拜詩歌 (PDF)",
+    "讚美之泉",
+    "約書亞樂團",
+    "小羊詩歌",
+    "生命河靈糧堂",
+    "以斯拉",
+    "泥土音樂",
+    "我心旋律",
+    "天韻合唱團",
+    "新心音樂",
+    "角聲使團",
+    "有情天",
+    "基恩敬拜",
+    "CHC 城市豐收",
+    "歐美敬拜團隊",
+    "傳統聖詩／讚美詩",
+    "主日PPT小工具",
+    "其他／綜合詩歌",
+]
+
+
 def get_stats():
     rows = load_all_scores()
     songbooks = {}
+    groups = {}
     keys = {}
     for r in rows:
         sb = r["songbook"] or "其他來源"
         songbooks[sb] = songbooks.get(sb, 0) + 1
+        gn = r["group_name"] or "其他／綜合詩歌"
+        groups[gn] = groups.get(gn, 0) + 1
         ks = r["key_signature"]
         if ks:
             keys[ks] = keys.get(ks, 0) + 1
     top_songbooks = sorted(songbooks.items(), key=lambda x: (-x[1], x[0]))
+    order_idx = {name: idx for idx, name in enumerate(_GROUP_ORDER)}
+    ordered_groups = sorted(
+        groups.items(),
+        key=lambda x: (order_idx.get(x[0], 999), -x[1], x[0]),
+    )
     top_keys = sorted(keys.items(), key=lambda x: (-x[1], x[0]))[:15]
     return {
         "total": len(rows),
+        "groups": [{"name": k, "count": v} for k, v in ordered_groups],
         "songbooks": [{"name": k, "count": v} for k, v in top_songbooks],
         "keys": [{"name": k, "count": v} for k, v in top_keys],
     }
@@ -268,13 +339,14 @@ class SheetFinderHandler(BaseHTTPRequestHandler):
         if path == "/api/scores/search":
             q = (qs.get("q") or [""])[0]
             sb = (qs.get("songbook") or [""])[0]
+            grp = (qs.get("group") or [""])[0]
             kf = (qs.get("key") or [""])[0]
             try:
                 limit = min(100, max(1, int((qs.get("limit") or ["40"])[0])))
             except ValueError:
                 limit = 40
             try:
-                items, total_matched = search_scores(q, sb, kf, limit)
+                items, total_matched = search_scores(q, sb, grp, kf, limit)
                 self._send_json(
                     HTTPStatus.OK,
                     {"items": items, "total_matched": total_matched, "query": q},
