@@ -445,6 +445,32 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Loading Spinner */
+    .loading-box {
+      padding: 36px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(138, 180, 248, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: iseeuSpin 0.75s linear infinite;
+    }
+    @keyframes iseeuSpin {
+      to { transform: rotate(360deg); }
+    }
+
     /* Mobile Modal Sheet Viewer */
     .mobile-modal {
       display: none;
@@ -766,6 +792,8 @@
       activeFilterBar.appendChild(pill);
     }
 
+    let activeSearchController = null;
+
     async function runSearch() {
       const q = searchInput.value.trim();
       if (!q && !activeGroup) {
@@ -777,19 +805,43 @@
         history.pushState({ view: "results" }, "");
       }
       renderActiveFilter();
-      resultsMeta.textContent = "搜尋中…";
+
+      if (activeSearchController) {
+        activeSearchController.abort();
+      }
+      activeSearchController = new AbortController();
+
+      resultsMeta.textContent = "正在讀取資料庫…";
+      resultsList.innerHTML = `<div class="loading-box"><div class="spinner"></div><div>正在讀取雲端歌譜資料庫，請稍候…</div></div>`;
+      previewPane.innerHTML = `<div class="empty-preview"><div class="spinner" style="margin:0 auto 12px;"></div>正在載入歌譜…</div>`;
+      searchBtn.disabled = true;
+      searchBtn.style.opacity = "0.7";
+
+      const slowTimer = setTimeout(() => {
+        showToast("正在讀取雲端譜庫，請稍候…");
+      }, 350);
 
       const params = new URLSearchParams({ q, limit: "40" });
       if (activeGroup) params.set("group", activeGroup);
 
       try {
-        const res = await fetch(`/api/scores/search?${params.toString()}`);
+        const res = await fetch(`/api/scores/search?${params.toString()}`, {
+          signal: activeSearchController.signal,
+        });
         const data = await res.json();
         currentItems = data.items || [];
         resultsMeta.textContent = `找到 ${data.total_matched} 份歌譜${data.total_matched > currentItems.length ? `（顯示前 ${currentItems.length} 筆）` : ""}`;
+        toastEl.classList.remove("show");
         renderResults();
       } catch (e) {
-        resultsMeta.textContent = "搜尋失敗，請稍後再試";
+        if (e && e.name === "AbortError") return;
+        resultsMeta.textContent = "讀取失敗，請稍後再試";
+        resultsList.innerHTML = `<div class="loading-box">讀取資料庫失敗，請檢查網路或重新搜尋</div>`;
+        showToast("讀取資料庫失敗，請稍後再試");
+      } finally {
+        clearTimeout(slowTimer);
+        searchBtn.disabled = false;
+        searchBtn.style.opacity = "";
       }
     }
 
