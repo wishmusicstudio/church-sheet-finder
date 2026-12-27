@@ -1254,15 +1254,6 @@
       }
     }
 
-    function goBackOneStep() {
-      if (mobileModal.classList.contains("open")) {
-        closeMobileModal(false);
-      } else if (appShell.classList.contains("has-results")) {
-        if (Date.now() - _modalClosedAt < 2500) return;
-        resetHome(false);
-      }
-    }
-
     function handleHistoryNav() {
       const h = location.hash;
       if (h !== "#sheet" && mobileModal.classList.contains("open")) {
@@ -1270,39 +1261,12 @@
         return;
       }
       if (!h && appShell.classList.contains("has-results")) {
-        if (Date.now() - _modalClosedAt < 2500) {
-          history.pushState({ view: "results" }, "", "#results");
-          return;
-        }
         resetHome(true);
       }
     }
 
     window.addEventListener("popstate", handleHistoryNav);
     window.addEventListener("hashchange", handleHistoryNav);
-
-    // Support left-to-right swipe to go back one step
-    let _swipeStartX = 0;
-    let _swipeStartY = 0;
-    let _swipeActive = false;
-    document.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1) {
-        _swipeActive = false;
-        return;
-      }
-      _swipeStartX = e.touches[0].clientX;
-      _swipeStartY = e.touches[0].clientY;
-      _swipeActive = true;
-    }, { passive: true });
-    document.addEventListener("touchend", (e) => {
-      if (!_swipeActive || !e.changedTouches.length) return;
-      _swipeActive = false;
-      const dx = e.changedTouches[0].clientX - _swipeStartX;
-      const dy = e.changedTouches[0].clientY - _swipeStartY;
-      if (dx > 80 && Math.abs(dy) < 55) {
-        goBackOneStep();
-      }
-    }, { passive: true });
 
     searchInput.addEventListener("input", () => {
       clearBtn.classList.toggle("visible", searchInput.value.length > 0);
