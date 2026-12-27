@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#202124" />
   <title>IseeU — 教會司琴找譜</title>
   <style>
     :root {
@@ -27,13 +30,17 @@
       font-family: "Product Sans", -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .app-shell {
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+    }
+    .app-shell:not(.has-results) {
+      height: 100dvh;
+      overflow: hidden;
     }
 
     /* Centered Google New Tab Hero */
@@ -43,7 +50,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12vh 20px 28px;
+      padding: calc(16px + env(safe-area-inset-top)) 20px 12px;
       transition: padding 0.25s ease;
     }
     .app-shell.has-results .hero-header {
@@ -537,13 +544,33 @@
         padding: 12px 14px 30px;
       }
       .preview-pane { display: none; }
-      .hero-header { padding: 11vh 16px 24px; }
-      .app-shell.has-results .hero-header { padding: 10px 12px; }
+      .hero-header { padding: calc(12px + env(safe-area-inset-top)) 14px 8px; }
+      .app-shell.has-results .hero-header { padding: calc(10px + env(safe-area-inset-top)) 12px 10px; }
       .app-shell.has-results .header-main { gap: 10px; }
       .app-shell.has-results .brand-logo { font-size: 22px; }
-      .brand-logo { font-size: 56px; }
-      .shortcuts-grid { gap: 6px 4px; }
-      .shortcut-tile { width: 82px; padding: 10px 2px; }
+      .brand-row { margin-bottom: 22px; }
+      .brand-logo { font-size: 54px; }
+      .shortcuts-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px 2px;
+        margin-top: 24px;
+        max-width: 100%;
+      }
+      .shortcuts-grid.expanded {
+        max-height: 42dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .shortcut-tile { width: 100%; padding: 8px 2px; gap: 7px; }
+      .shortcut-circle { width: 44px; height: 44px; }
+      .shortcut-label { font-size: 11.5px; max-width: 64px; }
+      .site-footer {
+        font-size: 11px;
+        line-height: 1.55;
+        padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+        flex-shrink: 0;
+      }
     }
   </style>
 </head>
@@ -589,7 +616,8 @@
     </main>
 
     <footer class="site-footer">
-      個人義務開發・純屬非營利敬拜服事使用；樂譜版權歸原創作人及製譜團隊所有，如有疑慮請告知移除。
+      <div>個人義務開發・純屬非營利敬拜服事使用</div>
+      <div>樂譜版權歸原創作人及製譜團隊所有，如有疑慮請告知移除</div>
     </footer>
   </div>
 
@@ -729,6 +757,7 @@
 
     function renderShortcuts() {
       shortcutsGrid.innerHTML = "";
+      shortcutsGrid.classList.toggle("expanded", showAllShortcuts);
       const groups = statsData.groups || [];
       // Show 4 top teams + "+ 更多" (5 circles total, matching Google New Tab row)
       const visible = showAllShortcuts ? groups : groups.slice(0, 4);
