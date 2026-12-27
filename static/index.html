@@ -48,14 +48,14 @@
       overflow: hidden;
     }
 
-    /* Centered Google New Tab Hero */
+    /* Google New Tab Hero (positioned at ~14vh from top, matching Chrome) */
     .hero-header {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: calc(16px + env(safe-area-inset-top)) 20px 12px;
+      justify-content: flex-start;
+      padding: clamp(88px, 14vh, 148px) 20px 12px;
       transition: padding 0.25s ease;
     }
     .app-shell.has-results .hero-header {
@@ -579,7 +579,7 @@
         padding: 12px 14px 30px;
       }
       .preview-pane { display: none; }
-      .hero-header { padding: calc(12px + env(safe-area-inset-top)) 14px 8px; }
+      .hero-header { padding: calc(14vh + env(safe-area-inset-top)) 14px 8px; }
       .app-shell.has-results .hero-header { padding: calc(10px + env(safe-area-inset-top)) 12px 10px; }
       .app-shell.has-results .header-main { gap: 10px; }
       .app-shell.has-results .brand-logo { font-size: 22px; }
