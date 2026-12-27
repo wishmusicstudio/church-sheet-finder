@@ -905,6 +905,36 @@
       showToast("此瀏覽器不支援直接傳檔到 LINE，已改為下載歌譜");
     }
 
+    async function saveToPhotos(item) {
+      const urls = item.file_urls || [];
+      if (!urls.length) {
+        showToast("此歌譜尚無檔案連結");
+        return;
+      }
+      showToast("正在準備歌譜圖檔…");
+      try {
+        const files = [];
+        for (let i = 0; i < Math.min(urls.length, 4); i++) {
+          const resp = await fetch(proxyUrl(urls[i], false, buildSafeFilename(item, i)));
+          if (!resp.ok) throw new Error("fetch failed");
+          const blob = await resp.blob();
+          const ext = blob.type.includes("pdf") ? "pdf" : (blob.type.includes("jpeg") ? "jpg" : "png");
+          files.push(new File([blob], `${buildSafeFilename(item, i)}.${ext}`, { type: blob.type || "image/png" }));
+        }
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
+          showToast("請在選單點「儲存影像」即可存入相簿");
+          await navigator.share({
+            title: item.title,
+            files,
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+      showToast("請長按上方歌譜圖片，選擇「加入照片／儲存圖片」即可存入相簿");
+    }
+
     function renderDesktopPreview(item) {
       const urls = item.file_urls || [];
       const metaParts = [item.group_name, item.songbook, item.key_signature].filter(Boolean).join(" · ");
@@ -950,11 +980,11 @@
       }
 
       mmFooter.innerHTML = `
-        <button type="button" class="btn btn-line" style="flex:2;min-height:46px;font-size:15px;" id="mmShareBtn">分享到 LINE</button>
-        <button type="button" class="btn btn-outline" style="flex:1;min-height:46px;" id="mmDlBtn">下載</button>
+        <button type="button" class="btn btn-line" style="flex:1.4;min-height:46px;font-size:15px;" id="mmShareBtn">分享到 LINE</button>
+        <button type="button" class="btn btn-primary" style="flex:1;min-height:46px;font-size:15px;" id="mmSaveBtn">存到相簿</button>
       `;
       document.getElementById("mmShareBtn").onclick = () => shareToLine(item);
-      document.getElementById("mmDlBtn").onclick = () => downloadScore(item);
+      document.getElementById("mmSaveBtn").onclick = () => saveToPhotos(item);
 
       mobileModal.classList.add("open");
       document.body.style.overflow = "hidden";
