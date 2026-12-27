@@ -1239,25 +1239,38 @@
       }
     }
 
+    let _lastBackAt = 0;
+    let _ignoreNextPop = false;
+
     function closeMobileModal(fromPopState = false) {
       if (!mobileModal.classList.contains("open")) return;
+      _lastBackAt = Date.now();
       mobileModal.classList.remove("open");
       document.body.style.overflow = "";
       if (!fromPopState && history.state && history.state.view === "modal") {
+        _ignoreNextPop = true;
         history.back();
       }
     }
 
     function goBackOneStep() {
+      if (Date.now() - _lastBackAt < 650) return;
+      _lastBackAt = Date.now();
       if (mobileModal.classList.contains("open")) {
-        closeMobileModal();
+        closeMobileModal(false);
       } else if (appShell.classList.contains("has-results")) {
         resetHome();
       }
     }
 
-    // Support browser Back button / iOS edge-swipe via History API
+    // Support browser Back button / iOS & Android native edge-swipe via History API
     window.addEventListener("popstate", () => {
+      if (_ignoreNextPop) {
+        _ignoreNextPop = false;
+        return;
+      }
+      if (Date.now() - _lastBackAt < 350) return;
+      _lastBackAt = Date.now();
       if (mobileModal.classList.contains("open")) {
         closeMobileModal(true);
       } else if (appShell.classList.contains("has-results")) {
@@ -1265,7 +1278,7 @@
       }
     });
 
-    // Support left-to-right swipe anywhere on screen to go back one step
+    // Support left-to-right swipe in page body (skip <32px edge zone so OS edge-swipe doesn't double-fire)
     let _swipeStartX = 0;
     let _swipeStartY = 0;
     let _swipeActive = false;
@@ -1274,7 +1287,12 @@
         _swipeActive = false;
         return;
       }
-      _swipeStartX = e.touches[0].clientX;
+      const x = e.touches[0].clientX;
+      if (x < 32) {
+        _swipeActive = false;
+        return;
+      }
+      _swipeStartX = x;
       _swipeStartY = e.touches[0].clientY;
       _swipeActive = true;
     }, { passive: true });
@@ -1283,7 +1301,7 @@
       _swipeActive = false;
       const dx = e.changedTouches[0].clientX - _swipeStartX;
       const dy = e.changedTouches[0].clientY - _swipeStartY;
-      if (dx > 75 && Math.abs(dy) < 60) {
+      if (dx > 80 && Math.abs(dy) < 55) {
         goBackOneStep();
       }
     }, { passive: true });
