@@ -107,8 +107,6 @@ def _infer_worship_group(title, raw_title, artist, songbook):
         if any(kw in hay for kw in keywords):
             return group_name
     sb_lower = (songbook or "").lower()
-    if "單單敬拜" in sb_lower or "单单敬拜" in sb_lower:
-        return "單單敬拜詩歌 (PDF)"
     if "新编赞美诗" in sb_lower or "古典赞美诗" in sb_lower or "新編讚美詩" in sb_lower or "古典讚美詩" in sb_lower:
         return "傳統聖詩／讚美詩"
     if "主日ppt" in sb_lower:
@@ -242,7 +240,6 @@ def search_scores(query="", songbook="", group="", key_filter="", limit=40):
 
 
 _GROUP_ORDER = [
-    "單單敬拜詩歌 (PDF)",
     "讚美之泉",
     "約書亞樂團",
     "小羊詩歌",
