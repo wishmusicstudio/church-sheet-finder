@@ -612,7 +612,28 @@
     let currentItems = [];
     let selectedItem = null;
     let searchTimer = null;
-    let statsData = { total: 0, groups: [] };
+    let statsData = {
+      total: 6109,
+      groups: [
+        { name: "讚美之泉", count: 255 },
+        { name: "約書亞樂團", count: 147 },
+        { name: "小羊詩歌", count: 43 },
+        { name: "生命河靈糧堂", count: 67 },
+        { name: "以斯拉", count: 16 },
+        { name: "泥土音樂", count: 12 },
+        { name: "我心旋律", count: 9 },
+        { name: "天韻合唱團", count: 15 },
+        { name: "新心音樂", count: 27 },
+        { name: "角聲使團", count: 17 },
+        { name: "有情天", count: 3 },
+        { name: "基恩敬拜", count: 5 },
+        { name: "CHC 城市豐收", count: 23 },
+        { name: "歐美敬拜團隊", count: 45 },
+        { name: "傳統聖詩／讚美詩", count: 1210 },
+        { name: "主日PPT小工具", count: 5 },
+        { name: "其他／綜合詩歌", count: 4210 },
+      ],
+    };
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -938,6 +959,7 @@
     });
     searchBtn.addEventListener("click", runSearch);
 
+    renderShortcuts();
     loadStats();
   </script>
 </body>
