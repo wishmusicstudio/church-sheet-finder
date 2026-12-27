@@ -1234,51 +1234,43 @@
 
       mobileModal.classList.add("open");
       document.body.style.overflow = "hidden";
-      if (!history.state || history.state.view !== "modal") {
-        history.pushState({ view: "modal" }, "");
-      }
     }
 
-    let _lastBackAt = 0;
-    let _ignoreNextPop = false;
+    let _modalClosedAt = 0;
 
-    function closeMobileModal(fromPopState = false) {
+    function closeMobileModal() {
       if (!mobileModal.classList.contains("open")) return;
-      _lastBackAt = Date.now();
+      _modalClosedAt = Date.now();
       mobileModal.classList.remove("open");
       document.body.style.overflow = "";
-      if (!fromPopState && history.state && history.state.view === "modal") {
-        _ignoreNextPop = true;
-        history.back();
-      }
     }
 
     function goBackOneStep() {
-      if (Date.now() - _lastBackAt < 650) return;
-      _lastBackAt = Date.now();
       if (mobileModal.classList.contains("open")) {
-        closeMobileModal(false);
+        closeMobileModal();
       } else if (appShell.classList.contains("has-results")) {
+        if (Date.now() - _modalClosedAt < 1200) return;
         resetHome();
       }
     }
 
-    // Support browser Back button / iOS & Android native edge-swipe via History API
+    // Support browser Back button / iOS & Android edge-swipe without double-jumping to Home
     window.addEventListener("popstate", () => {
-      if (_ignoreNextPop) {
-        _ignoreNextPop = false;
+      if (mobileModal.classList.contains("open")) {
+        closeMobileModal();
+        history.pushState({ view: "results" }, "");
         return;
       }
-      if (Date.now() - _lastBackAt < 350) return;
-      _lastBackAt = Date.now();
-      if (mobileModal.classList.contains("open")) {
-        closeMobileModal(true);
-      } else if (appShell.classList.contains("has-results")) {
+      if (appShell.classList.contains("has-results")) {
+        if (Date.now() - _modalClosedAt < 1200) {
+          history.pushState({ view: "results" }, "");
+          return;
+        }
         resetHome();
       }
     });
 
-    // Support left-to-right swipe in page body (skip <32px edge zone so OS edge-swipe doesn't double-fire)
+    // Support left-to-right swipe to go back one step
     let _swipeStartX = 0;
     let _swipeStartY = 0;
     let _swipeActive = false;
@@ -1287,12 +1279,7 @@
         _swipeActive = false;
         return;
       }
-      const x = e.touches[0].clientX;
-      if (x < 32) {
-        _swipeActive = false;
-        return;
-      }
-      _swipeStartX = x;
+      _swipeStartX = e.touches[0].clientX;
       _swipeStartY = e.touches[0].clientY;
       _swipeActive = true;
     }, { passive: true });
