@@ -38,14 +38,16 @@
 
     /* Centered Google New Tab Hero */
     .hero-header {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 15vh 20px 28px;
+      padding: 12vh 20px 28px;
       transition: padding 0.25s ease;
     }
     .app-shell.has-results .hero-header {
+      flex: 0;
       padding: 14px 20px 12px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
@@ -59,7 +61,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
       margin-bottom: 28px;
       cursor: pointer;
       user-select: none;
@@ -87,7 +88,7 @@
     /* White Google Pill Search Bar */
     .search-wrap {
       width: 100%;
-      max-width: 680px;
+      max-width: 660px;
       position: relative;
     }
     .search-box {
@@ -106,7 +107,6 @@
     }
     .search-icon {
       color: #5f6368;
-      font-size: 18px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -152,20 +152,20 @@
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       transition: background 0.15s;
     }
     .search-btn:hover { background: #e2e5e7; }
 
-    /* Circular Shortcut Grid (YouTube-style row for Worship Teams) */
+    /* Circular Shortcut Grid (ONLY visible before searching, Google New Tab style) */
     .shortcuts-grid {
       width: 100%;
-      max-width: 680px;
-      margin-top: 28px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-      gap: 10px 6px;
-      justify-items: center;
+      max-width: 560px;
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 10px;
     }
     .app-shell.has-results .shortcuts-grid {
       display: none;
@@ -194,10 +194,7 @@
       background: #303134;
       display: grid;
       place-items: center;
-      font-size: 20px;
-      font-weight: 700;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      position: relative;
     }
     .shortcut-label {
       font-size: 13px;
@@ -209,55 +206,44 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .shortcut-count {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: -6px;
-    }
 
-    /* Compact filter chips when viewing results */
-    .filters-bar {
+    /* Active filter pill ONLY when a group was clicked (keeps search bar clean) */
+    .active-filter-bar {
       display: none;
-      width: 100%;
-      max-width: 1240px;
       margin-top: 10px;
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      gap: 7px;
+      align-items: center;
+      gap: 8px;
     }
-    .app-shell.has-results .filters-bar {
+    .app-shell.has-results .active-filter-bar.visible {
       display: flex;
     }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12.5px;
-      cursor: pointer;
-      transition: all 0.15s;
+    .active-filter-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-    .chip:hover { background: var(--surface-hover); }
-    .chip.active {
-      background: var(--accent);
-      color: #202124;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    .chip-count { font-size: 11px; opacity: 0.75; }
-
-    .landing-stats {
-      margin-top: 22px;
+      gap: 6px;
+      background: rgba(138, 180, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
       font-size: 12.5px;
-      color: var(--muted);
-      text-align: center;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .app-shell.has-results .landing-stats { display: none; }
+    .active-filter-pill:hover {
+      background: rgba(138, 180, 248, 0.25);
+    }
+
+    /* Non-commercial copyright disclaimer footer */
+    .site-footer {
+      padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto;
+    }
 
     /* Split Workspace when searching */
     .results-workspace {
@@ -329,14 +315,14 @@
     /* Desktop Preview Pane */
     .preview-pane {
       position: sticky;
-      top: 130px;
+      top: 105px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      max-height: calc(100vh - 150px);
+      max-height: calc(100vh - 130px);
       box-shadow: var(--shadow);
     }
     .preview-header {
@@ -512,8 +498,8 @@
       .preview-pane { display: none; }
       .hero-header { padding: 11vh 16px 24px; }
       .brand-logo { font-size: 56px; }
-      .shortcuts-grid { grid-template-columns: repeat(4, 1fr); gap: 8px 2px; }
-      .shortcut-tile { width: 100%; padding: 10px 2px; }
+      .shortcuts-grid { gap: 6px 4px; }
+      .shortcut-tile { width: 82px; padding: 10px 2px; }
     }
   </style>
 </head>
@@ -531,16 +517,18 @@
           </span>
           <input id="searchInput" type="search" placeholder="搜尋 IseeU 歌譜（歌名、團體、調性、繁簡皆可）" autocomplete="off" />
           <button id="clearBtn" class="clear-btn" type="button" title="清除">✕</button>
-          <button id="searchBtn" class="search-btn" type="button">🎹 找譜</button>
+          <button id="searchBtn" class="search-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            找譜
+          </button>
         </div>
       </div>
 
-      <!-- Google New Tab Style Circular Shortcuts for Worship Teams -->
+      <!-- Circular Shortcuts: ONLY shown on initial unsearched page -->
       <div id="shortcutsGrid" class="shortcuts-grid"></div>
-      <div id="landingStats" class="landing-stats">載入雲端譜庫中…</div>
 
-      <!-- Compact Filter Chips when viewing search results -->
-      <div id="filtersBar" class="filters-bar"></div>
+      <!-- Active Group Badge: ONLY shown when filtering by a group -->
+      <div id="activeFilterBar" class="active-filter-bar"></div>
     </header>
 
     <main class="results-workspace">
@@ -553,6 +541,10 @@
         <div class="empty-preview">點選左側任一詩歌，立即預覽歌譜</div>
       </section>
     </main>
+
+    <footer class="site-footer">
+      本工具為個人義務開發製作，純屬非營利性質，旨在協助教會司琴及敬拜同工方便查閱與服事，未收取任何費用。所有樂譜之著作權與版權均歸原創作人、音樂事工及製譜團隊所有；如有版權疑慮請告知，將立即配合移除。
+    </footer>
   </div>
 
   <!-- Mobile Full-screen Sheet Viewer -->
@@ -573,8 +565,7 @@
     const clearBtn = document.getElementById("clearBtn");
     const searchBtn = document.getElementById("searchBtn");
     const shortcutsGrid = document.getElementById("shortcutsGrid");
-    const landingStats = document.getElementById("landingStats");
-    const filtersBar = document.getElementById("filtersBar");
+    const activeFilterBar = document.getElementById("activeFilterBar");
     const resultsMeta = document.getElementById("resultsMeta");
     const resultsList = document.getElementById("resultsList");
     const previewPane = document.getElementById("previewPane");
@@ -584,25 +575,36 @@
     const mmFooter = document.getElementById("mmFooter");
     const toastEl = document.getElementById("toast");
 
+    // Refined Google-style minimalist SVG icons (matching dark-mode circular shortcuts)
+    const SVG_ICONS = {
+      note: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      wave: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg>`,
+      flame: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 1 1-10 0c0-2.5 1.5-4.5 2.5-6 0 2 1.5 3 2.5 3 0-3 0-5.5 0-8z"/></svg>`,
+      book: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+      disc: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+      mic: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
+      cross: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="6" y1="9" x2="18" y2="9"/></svg>`,
+      plus: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+    };
+
     const GROUP_STYLE = {
-      "單單敬拜詩歌 (PDF)": { icon: "📖", color: "#ef4444", short: "單單敬拜" },
-      "讚美之泉": { icon: "💧", color: "#3b82f6", short: "讚美之泉" },
-      "約書亞樂團": { icon: "🔥", color: "#f59e0b", short: "約書亞" },
-      "小羊詩歌": { icon: "🐑", color: "#10b981", short: "小羊詩歌" },
-      "生命河靈糧堂": { icon: "🌊", color: "#06b6d4", short: "生命河" },
-      "以斯拉": { icon: "🎵", color: "#a855f7", short: "以斯拉" },
-      "泥土音樂": { icon: "🌱", color: "#d97706", short: "泥土音樂" },
-      "我心旋律": { icon: "❤️", color: "#f43f5e", short: "我心旋律" },
-      "天韻合唱團": { icon: "🎶", color: "#ec4899", short: "天韻" },
-      "新心音樂": { icon: "✨", color: "#8b5cf6", short: "新心音樂" },
-      "角聲使團": { icon: "🎺", color: "#14b8a6", short: "角聲使團" },
-      "有情天": { icon: "☀️", color: "#eab308", short: "有情天" },
-      "基恩敬拜": { icon: "🙏", color: "#6366f1", short: "基恩敬拜" },
-      "CHC 城市豐收": { icon: "🏙️", color: "#0ea5e9", short: "CHC" },
-      "歐美敬拜團隊": { icon: "🎸", color: "#64748b", short: "歐美敬拜" },
-      "傳統聖詩／讚美詩": { icon: "✝️", color: "#ca8a04", short: "傳統聖詩" },
-      "主日PPT小工具": { icon: "🖥️", color: "#22c55e", short: "PPT雲端" },
-      "其他／綜合詩歌": { icon: "🎼", color: "#71717a", short: "其他詩歌" },
+      "讚美之泉": { svg: SVG_ICONS.wave, color: "#8ab4f8", short: "讚美之泉" },
+      "約書亞樂團": { svg: SVG_ICONS.flame, color: "#f6d58e", short: "約書亞" },
+      "小羊詩歌": { svg: SVG_ICONS.note, color: "#81c995", short: "小羊詩歌" },
+      "生命河靈糧堂": { svg: SVG_ICONS.wave, color: "#78d9ec", short: "生命河" },
+      "以斯拉": { svg: SVG_ICONS.disc, color: "#c58af9", short: "以斯拉" },
+      "泥土音樂": { svg: SVG_ICONS.note, color: "#f28b82", short: "泥土音樂" },
+      "我心旋律": { svg: SVG_ICONS.mic, color: "#ff8bcb", short: "我心旋律" },
+      "天韻合唱團": { svg: SVG_ICONS.mic, color: "#fdd663", short: "天韻" },
+      "新心音樂": { svg: SVG_ICONS.note, color: "#aecbfa", short: "新心音樂" },
+      "角聲使團": { svg: SVG_ICONS.disc, color: "#81c995", short: "角聲使團" },
+      "有情天": { svg: SVG_ICONS.flame, color: "#f6d58e", short: "有情天" },
+      "基恩敬拜": { svg: SVG_ICONS.note, color: "#c58af9", short: "基恩敬拜" },
+      "CHC 城市豐收": { svg: SVG_ICONS.disc, color: "#78d9ec", short: "CHC" },
+      "歐美敬拜團隊": { svg: SVG_ICONS.mic, color: "#9aa0a6", short: "歐美敬拜" },
+      "傳統聖詩／讚美詩": { svg: SVG_ICONS.cross, color: "#f6d58e", short: "傳統聖詩" },
+      "主日PPT小工具": { svg: SVG_ICONS.book, color: "#81c995", short: "PPT雲端" },
+      "其他／綜合詩歌": { svg: SVG_ICONS.book, color: "#9aa0a6", short: "其他詩歌" },
     };
 
     let activeGroup = "";
@@ -640,11 +642,12 @@
     function resetHome() {
       searchInput.value = "";
       activeGroup = "";
+      showAllShortcuts = false;
       clearBtn.classList.remove("visible");
       appShell.classList.remove("has-results");
       resultsList.innerHTML = "";
       renderShortcuts();
-      renderFilterChips();
+      renderActiveFilter();
       searchInput.focus();
     }
 
@@ -652,48 +655,43 @@
       try {
         const res = await fetch("/api/stats");
         statsData = await res.json();
-        landingStats.textContent = `IseeU 雲端譜庫共收錄 ${statsData.total.toLocaleString()} 份歌譜（優先整合靈栖清泉與敬拜部精選）`;
         renderShortcuts();
-        renderFilterChips();
-      } catch (e) {
-        landingStats.textContent = "雲端譜庫連線中…";
-      }
+      } catch (e) {}
     }
 
     function renderShortcuts() {
       shortcutsGrid.innerHTML = "";
       const groups = statsData.groups || [];
-      const visible = showAllShortcuts ? groups : groups.slice(0, 7);
+      // Show 4 top teams + "+ 更多" (5 circles total, matching Google New Tab row)
+      const visible = showAllShortcuts ? groups : groups.slice(0, 4);
 
       visible.forEach(grp => {
-        const st = GROUP_STYLE[grp.name] || { icon: "🎼", color: "#5f6368", short: grp.name };
+        const st = GROUP_STYLE[grp.name] || { svg: SVG_ICONS.note, color: "#e8eaed", short: grp.name };
         const tile = document.createElement("button");
         tile.type = "button";
         tile.className = "shortcut-tile";
         tile.title = `${grp.name}（${grp.count} 首）`;
         tile.innerHTML = `
-          <div class="shortcut-circle" style="box-shadow: inset 0 0 0 2px ${st.color}55;">
-            <span>${st.icon}</span>
+          <div class="shortcut-circle" style="color:${st.color};">
+            ${st.svg}
           </div>
           <div class="shortcut-label">${escapeHtml(st.short)}</div>
-          <div class="shortcut-count">${grp.count}</div>
         `;
         tile.onclick = () => {
           activeGroup = grp.name;
-          renderFilterChips();
+          renderActiveFilter();
           runSearch();
         };
         shortcutsGrid.appendChild(tile);
       });
 
-      if (!showAllShortcuts && groups.length > 7) {
+      if (!showAllShortcuts && groups.length > 4) {
         const moreTile = document.createElement("button");
         moreTile.type = "button";
         moreTile.className = "shortcut-tile";
         moreTile.innerHTML = `
-          <div class="shortcut-circle"><span>＋</span></div>
+          <div class="shortcut-circle" style="color:#e8eaed;">${SVG_ICONS.plus}</div>
           <div class="shortcut-label">更多團體</div>
-          <div class="shortcut-count">${groups.length - 7} 個</div>
         `;
         moreTile.onclick = () => {
           showAllShortcuts = true;
@@ -703,31 +701,27 @@
       }
     }
 
-    function renderFilterChips() {
-      filtersBar.innerHTML = "";
-      const allChip = document.createElement("button");
-      allChip.type = "button";
-      allChip.className = "chip" + (!activeGroup ? " active" : "");
-      allChip.innerHTML = `全部團體 <span class="chip-count">${statsData.total || ""}</span>`;
-      allChip.onclick = () => {
-        activeGroup = "";
-        renderFilterChips();
-        if (appShell.classList.contains("has-results") || searchInput.value.trim()) runSearch();
-      };
-      filtersBar.appendChild(allChip);
-
-      for (const grp of (statsData.groups || [])) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (activeGroup === grp.name ? " active" : "");
-        btn.innerHTML = `${escapeHtml(grp.name)} <span class="chip-count">${grp.count}</span>`;
-        btn.onclick = () => {
-          activeGroup = activeGroup === grp.name ? "" : grp.name;
-          renderFilterChips();
-          runSearch();
-        };
-        filtersBar.appendChild(btn);
+    function renderActiveFilter() {
+      activeFilterBar.innerHTML = "";
+      if (!activeGroup) {
+        activeFilterBar.classList.remove("visible");
+        return;
       }
+      activeFilterBar.classList.add("visible");
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "active-filter-pill";
+      pill.innerHTML = `團體：${escapeHtml(activeGroup)} <span>✕</span>`;
+      pill.onclick = () => {
+        activeGroup = "";
+        renderActiveFilter();
+        if (searchInput.value.trim()) {
+          runSearch();
+        } else {
+          resetHome();
+        }
+      };
+      activeFilterBar.appendChild(pill);
     }
 
     async function runSearch() {
@@ -737,6 +731,7 @@
         return;
       }
       appShell.classList.add("has-results");
+      renderActiveFilter();
       resultsMeta.textContent = "搜尋中…";
 
       const params = new URLSearchParams({ q, limit: "40" });
@@ -756,7 +751,7 @@
     function renderResults() {
       resultsList.innerHTML = "";
       if (!currentItems.length) {
-        resultsList.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border-radius:14px;">找不到符合「${escapeHtml(searchInput.value)}」的歌譜，試試看簡短關鍵字或切換團體分類。</div>`;
+        resultsList.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border-radius:14px;">找不到符合「${escapeHtml(searchInput.value)}」的歌譜，試試看簡短關鍵字或清除團體篩選。</div>`;
         previewPane.innerHTML = `<div class="empty-preview">沒有可預覽的歌譜</div>`;
         return;
       }
@@ -816,7 +811,7 @@
         a.click();
         a.remove();
       });
-      showToast(`📥 開始下載「${item.title}」`);
+      showToast(`開始下載「${item.title}」`);
     }
 
     async function shareToLine(item) {
@@ -839,10 +834,10 @@
         if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
           await navigator.share({
             title: item.title,
-            text: `🎹 IseeU 分享歌譜：${item.title}${item.key_signature ? `（${item.key_signature}）` : ""}`,
+            text: `IseeU 分享歌譜：${item.title}${item.key_signature ? `（${item.key_signature}）` : ""}`,
             files,
           });
-          showToast("✅ 已開啟分享選單");
+          showToast("已開啟分享選單");
           return;
         }
       } catch (err) {
@@ -853,7 +848,7 @@
         try {
           await navigator.share({
             title: item.title,
-            text: `🎹 IseeU 歌譜：${item.title}`,
+            text: `IseeU 歌譜：${item.title}`,
             url: urls[0],
           });
           return;
@@ -886,8 +881,8 @@
           </div>
           <div class="preview-actions">
             ${item.source_url && item.source_url.includes("zanmei.ai") ? `<a class="btn btn-outline" href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener">原網頁 ↗</a>` : ""}
-            <button type="button" class="btn btn-primary desktop-only-dl" id="desktopDlBtn">📥 下載歌譜</button>
-            <button type="button" class="btn btn-line mobile-only-share" id="desktopLineBtn">📤 分享到 LINE</button>
+            <button type="button" class="btn btn-primary desktop-only-dl" id="desktopDlBtn">下載歌譜</button>
+            <button type="button" class="btn btn-line mobile-only-share" id="desktopLineBtn">分享到 LINE</button>
           </div>
         </div>
         <div class="preview-body">${bodyHtml}</div>
@@ -911,8 +906,8 @@
       }
 
       mmFooter.innerHTML = `
-        <button type="button" class="btn btn-line" style="flex:2;min-height:46px;font-size:15px;" id="mmShareBtn">📤 分享到 LINE</button>
-        <button type="button" class="btn btn-outline" style="flex:1;min-height:46px;" id="mmDlBtn">📥 下載</button>
+        <button type="button" class="btn btn-line" style="flex:2;min-height:46px;font-size:15px;" id="mmShareBtn">分享到 LINE</button>
+        <button type="button" class="btn btn-outline" style="flex:1;min-height:46px;" id="mmDlBtn">下載</button>
       `;
       document.getElementById("mmShareBtn").onclick = () => shareToLine(item);
       document.getElementById("mmDlBtn").onclick = () => downloadScore(item);
