@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>教會司琴找譜 — 靈栖清泉 & 雲端詩歌譜庫</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --navy: #142b52;
+      --navy-soft: #214176;
+      --gold: #c69a45;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #06c755;
+      --line-dark: #05a847;
+      --shadow: 0 2px 12px rgba(15, 32, 64, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 32, 64, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Google-like landing layout */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12vh 20px 28px;
+      transition: padding 0.25s ease;
+    }
+    .app-shell.has-results .hero-header {
+      padding: 16px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+    .app-shell.has-results .brand-row {
+      margin-bottom: 12px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+      display: grid;
+      place-items: center;
+      color: #f6d58e;
+      font-size: 22px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+    .app-shell.has-results .brand-icon {
+      width: 34px;
+      height: 34px;
+      font-size: 17px;
+      border-radius: 10px;
+    }
+    .brand-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.5px;
+    }
+    .app-shell.has-results .brand-title {
+      font-size: 20px;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .app-shell.has-results .brand-sub {
+      display: none;
+    }
+
+    /* Search box */
+    .search-wrap {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 8px 6px 18px;
+      box-shadow: 0 3px 14px rgba(15, 32, 64, 0.06);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      gap: 8px;
+    }
+    .search-box:focus-within {
+      border-color: var(--navy-soft);
+      box-shadow: 0 4px 20px rgba(20, 43, 82, 0.14);
+    }
+    .search-icon {
+      color: var(--muted);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    #searchInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      padding: 8px 4px;
+      background: transparent;
+      color: var(--text);
+      min-width: 0;
+    }
+    .clear-btn {
+      display: none;
+      border: none;
+      background: #f1f5f9;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .clear-btn.visible { display: inline-flex; }
+    .search-btn {
+      border: none;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+      color: #fff;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .search-btn:hover { opacity: 0.94; }
+
+    /* Filter chips */
+    .filters-bar {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .app-shell.has-results .filters-bar {
+      margin-top: 10px;
+      justify-content: flex-start;
+      max-width: 1200px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--navy-soft); background: #f8fafc; }
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      font-weight: 600;
+    }
+    .chip-count {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    /* Quick stats / hints on landing */
+    .landing-hints {
+      text-align: center;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 0 16px;
+    }
+    .app-shell.has-results .landing-hints { display: none; }
+    .hint-examples {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .example-link {
+      color: var(--navy-soft);
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      border: none;
+    }
+    .example-link:hover { background: #e2e8f0; }
+
+    /* Main split workspace when results are shown */
+    .results-workspace {
+      display: none;
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 20px 36px;
+      gap: 20px;
+    }
+    .app-shell.has-results .results-workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) 1fr;
+      align-items: start;
+    }
+
+    .results-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .results-meta {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .result-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .result-card:hover {
+      border-color: #94a3b8;
+      box-shadow: var(--shadow);
+    }
+    .result-card.selected {
+      border-color: var(--navy);
+      background: #f8fafc;
+      box-shadow: 0 0 0 2px rgba(20, 43, 82, 0.1);
+    }
+    .rc-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+    .rc-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .badge-team { background: #fef3c7; color: #92400e; }
+    .badge-key { background: #e0f2fe; color: #075985; }
+    .badge-book { background: #f1f5f9; color: #475569; }
+    .badge-pdf { background: #fee2e2; color: #991b1b; }
+
+    /* Desktop Preview Pane */
+    .preview-pane {
+      position: sticky;
+      top: 120px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 140px);
+      box-shadow: var(--shadow);
+    }
+    .preview-header {
+      padding: 14px 18px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .preview-title-box h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--navy);
+    }
+    .preview-title-box .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+      color: #fff;
+    }
+    .btn-line {
+      background: var(--line);
+      color: #fff;
+    }
+    .btn-line:hover { background: var(--line-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .preview-body {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      background: #eef2f6;
+    }
+    .sheet-img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+      background: #fff;
+      transition: transform 0.15s ease;
+      transform-origin: top center;
+    }
+    .sheet-pdf {
+      width: 100%;
+      height: 70vh;
+      border: none;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .empty-preview {
+      padding: 60px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      box-shadow: var(--shadow-lg);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Modal Sheet Viewer */
+    .mobile-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      z-index: 80;
+      flex-direction: column;
+    }
+    .mobile-modal.open {
+      display: flex;
+    }
+    .mm-header {
+      background: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mm-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mm-body {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: #1e293b;
+    }
+    .mm-body img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .mm-footer {
+      background: #fff;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .mobile-only-share { display: none !important; }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      .desktop-only-dl { display: none !important; }
+      .mobile-only-share { display: inline-flex !important; }
+    }
+
+    @media (max-width: 900px) {
+      .app-shell.has-results .results-workspace {
+        grid-template-columns: 1fr;
+        padding: 12px 14px 30px;
+      }
+      .preview-pane { display: none; }
+      .hero-header { padding: 10vh 16px 24px; }
+      .brand-title { font-size: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <header class="hero-header">
+      <div class="brand-row" onclick="resetHome()" title="回到首頁">
+        <div class="brand-icon">🎹</div>
+        <div>
+          <div class="brand-title">教會司琴找譜</div>
+          <div class="brand-sub">優先收錄「愛讚美 · 靈栖清泉制譜團隊」與教會雲端歌譜庫</div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="search" placeholder="輸入詩歌名稱、團體或英文歌名（繁簡皆可）…" autocomplete="off" />
+          <button id="clearBtn" class="clear-btn" type="button" title="清除">✕</button>
+          <button id="searchBtn" class="search-btn" type="button">找譜</button>
+        </div>
+      </div>
+
+      <div id="filtersBar" class="filters-bar"></div>
+
+      <div class="landing-hints">
+        <div id="statsSummary">載入雲端譜庫統計中…</div>
+        <div class="hint-examples">
+          <button class="example-link" type="button" onclick="quickSearch('牽引我心')">牽引我心</button>
+          <button class="example-link" type="button" onclick="quickSearch('你是偉大神')">你是偉大神</button>
+          <button class="example-link" type="button" onclick="quickSearch('讚美之泉')">讚美之泉</button>
+          <button class="example-link" type="button" onclick="quickSearch('奇異恩典')">奇異恩典</button>
+          <button class="example-link" type="button" onclick="quickSearch('你的愛不離不棄')">你的愛不離不棄</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="results-workspace">
+      <section class="results-pane">
+        <div id="resultsMeta" class="results-meta"></div>
+        <div id="resultsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <section id="previewPane" class="preview-pane">
+        <div class="empty-preview">點選左側任一詩歌，立即預覽歌譜</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Full-screen Sheet Viewer -->
+  <div id="mobileModal" class="mobile-modal" role="dialog" aria-modal="true">
+    <div class="mm-header">
+      <div id="mmTitle" class="mm-title">歌譜預覽</div>
+      <button type="button" class="btn btn-outline" style="padding:6px 12px;font-size:13px;" onclick="closeMobileModal()">✕ 關閉</button>
+    </div>
+    <div id="mmBody" class="mm-body"></div>
+    <div id="mmFooter" class="mm-footer"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const appShell = document.getElementById("appShell");
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const searchBtn = document.getElementById("searchBtn");
+    const filtersBar = document.getElementById("filtersBar");
+    const statsSummary = document.getElementById("statsSummary");
+    const resultsMeta = document.getElementById("resultsMeta");
+    const resultsList = document.getElementById("resultsList");
+    const previewPane = document.getElementById("previewPane");
+    const mobileModal = document.getElementById("mobileModal");
+    const mmTitle = document.getElementById("mmTitle");
+    const mmBody = document.getElementById("mmBody");
+    const mmFooter = document.getElementById("mmFooter");
+    const toastEl = document.getElementById("toast");
+
+    let activeSongbook = "";
+    let activeKey = "";
+    let currentItems = [];
+    let selectedItem = null;
+    let searchTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isMobileViewport() {
+      return window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches;
+    }
+
+    function proxyUrl(rawUrl, download = false, filename = "sheet") {
+      const params = new URLSearchParams({ url: rawUrl, filename });
+      if (download) params.set("download", "1");
+      return `/api/proxy-file?${params.toString()}`;
+    }
+
+    function resetHome() {
+      searchInput.value = "";
+      activeSongbook = "";
+      activeKey = "";
+      clearBtn.classList.remove("visible");
+      appShell.classList.remove("has-results");
+      resultsList.innerHTML = "";
+      renderFilterChips();
+      searchInput.focus();
+    }
+
+    function quickSearch(q) {
+      searchInput.value = q;
+      clearBtn.classList.add("visible");
+      runSearch();
+    }
+
+    let statsData = { total: 0, songbooks: [], keys: [] };
+
+    async function loadStats() {
+      try {
+        const res = await fetch("/api/stats");
+        statsData = await res.json();
+        statsSummary.textContent = `目前雲端譜庫共收錄 ${statsData.total.toLocaleString()} 份歌譜`;
+        renderFilterChips();
+      } catch (e) {
+        statsSummary.textContent = "雲端譜庫連線中…";
+      }
+    }
+
+    function renderFilterChips() {
+      filtersBar.innerHTML = "";
+      const allChip = document.createElement("button");
+      allChip.type = "button";
+      allChip.className = "chip" + (!activeSongbook ? " active" : "");
+      allChip.innerHTML = `全部譜庫 <span class="chip-count">${statsData.total || ""}</span>`;
+      allChip.onclick = () => {
+        activeSongbook = "";
+        renderFilterChips();
+        if (appShell.classList.contains("has-results") || searchInput.value.trim()) runSearch();
+      };
+      filtersBar.appendChild(allChip);
+
+      for (const sb of (statsData.songbooks || [])) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (activeSongbook === sb.name ? " active" : "");
+        btn.innerHTML = `${escapeHtml(sb.name)} <span class="chip-count">${sb.count}</span>`;
+        btn.onclick = () => {
+          activeSongbook = activeSongbook === sb.name ? "" : sb.name;
+          renderFilterChips();
+          runSearch();
+        };
+        filtersBar.appendChild(btn);
+      }
+    }
+
+    async function runSearch() {
+      const q = searchInput.value.trim();
+      if (!q && !activeSongbook && !activeKey) {
+        appShell.classList.remove("has-results");
+        return;
+      }
+      appShell.classList.add("has-results");
+      resultsMeta.textContent = "搜尋中…";
+
+      const params = new URLSearchParams({ q, limit: "40" });
+      if (activeSongbook) params.set("songbook", activeSongbook);
+      if (activeKey) params.set("key", activeKey);
+
+      try {
+        const res = await fetch(`/api/scores/search?${params.toString()}`);
+        const data = await res.json();
+        currentItems = data.items || [];
+        resultsMeta.textContent = `找到 ${data.total_matched} 份歌譜${data.total_matched > currentItems.length ? `（顯示前 ${currentItems.length} 筆）` : ""}`;
+        renderResults();
+      } catch (e) {
+        resultsMeta.textContent = "搜尋失敗，請稍後再試";
+      }
+    }
+
+    function renderResults() {
+      resultsList.innerHTML = "";
+      if (!currentItems.length) {
+        resultsList.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border-radius:14px;">找不到符合「${escapeHtml(searchInput.value)}」的歌譜，試試看簡短關鍵字或切換譜庫篩選。</div>`;
+        previewPane.innerHTML = `<div class="empty-preview">沒有可預覽的歌譜</div>`;
+        return;
+      }
+
+      currentItems.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "result-card" + (selectedItem && selectedItem.id === item.id ? " selected" : "");
+        const badges = [];
+        if (item.team) badges.push(`<span class="badge badge-team">${escapeHtml(item.team)}</span>`);
+        if (item.key_signature) badges.push(`<span class="badge badge-key">${escapeHtml(item.key_signature)}</span>`);
+        if (item.songbook) badges.push(`<span class="badge badge-book">${escapeHtml(item.songbook)}</span>`);
+        if (item.file_type === "pdf") badges.push(`<span class="badge badge-pdf">PDF</span>`);
+
+        card.innerHTML = `
+          <div class="rc-title">${escapeHtml(item.title)}</div>
+          <div class="rc-badges">${badges.join("")}</div>
+        `;
+        card.onclick = () => selectScore(item);
+        resultsList.appendChild(card);
+
+        // On desktop, auto-preview the first result immediately
+        if (idx === 0 && !isMobileViewport()) {
+          selectScore(item, false);
+        }
+      });
+    }
+
+    function selectScore(item, openModalOnMobile = true) {
+      selectedItem = item;
+      document.querySelectorAll(".result-card").forEach((el, i) => {
+        el.classList.toggle("selected", currentItems[i] && currentItems[i].id === item.id);
+      });
+
+      if (isMobileViewport() && openModalOnMobile) {
+        openMobileModal(item);
+      } else {
+        renderDesktopPreview(item);
+      }
+    }
+
+    function buildSafeFilename(item, idx = 0) {
+      const suffix = (item.file_urls || []).length > 1 ? `_p${idx + 1}` : "";
+      const keyPart = item.key_signature ? `_${item.key_signature}` : "";
+      return `${item.title}${keyPart}${suffix}`;
+    }
+
+    function downloadScore(item) {
+      const urls = item.file_urls || [];
+      if (!urls.length) {
+        showToast("此歌譜尚無檔案連結");
+        return;
+      }
+      urls.forEach((u, idx) => {
+        const a = document.createElement("a");
+        a.href = proxyUrl(u, true, buildSafeFilename(item, idx));
+        a.download = buildSafeFilename(item, idx);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+      showToast(`📥 開始下載「${item.title}」`);
+    }
+
+    async function shareToLine(item) {
+      const urls = item.file_urls || [];
+      if (!urls.length) {
+        showToast("此歌譜尚無檔案連結");
+        return;
+      }
+      showToast("正在準備歌譜檔案…");
+      try {
+        const files = [];
+        for (let i = 0; i < Math.min(urls.length, 4); i++) {
+          const resp = await fetch(proxyUrl(urls[i], false, buildSafeFilename(item, i)));
+          if (!resp.ok) throw new Error("fetch failed");
+          const blob = await resp.blob();
+          const ext = blob.type.includes("pdf") ? "pdf" : (blob.type.includes("jpeg") ? "jpg" : "png");
+          files.push(new File([blob], `${buildSafeFilename(item, i)}.${ext}`, { type: blob.type || "image/png" }));
+        }
+
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
+          await navigator.share({
+            title: item.title,
+            text: `🎹 分享歌譜：${item.title}${item.key_signature ? `（${item.key_signature}）` : ""}`,
+            files,
+          });
+          showToast("✅ 已開啟分享選單");
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+
+      // Fallback: share URL via LINE or download
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({
+            title: item.title,
+            text: `🎹 歌譜：${item.title}`,
+            url: urls[0],
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      downloadScore(item);
+      showToast("此瀏覽器不支援直接傳檔到 LINE，已改為下載歌譜");
+    }
+
+    function renderDesktopPreview(item) {
+      const urls = item.file_urls || [];
+      const metaParts = [item.team, item.songbook, item.key_signature].filter(Boolean).join(" · ");
+
+      let bodyHtml = "";
+      if (!urls.length) {
+        bodyHtml = `<div class="empty-preview">尚無歌譜圖片或 PDF</div>`;
+      } else if (item.file_type === "pdf" || urls[0].toLowerCase().endsWith(".pdf")) {
+        bodyHtml = urls.map(u => `<iframe class="sheet-pdf" src="${proxyUrl(u, false, item.title)}"></iframe>`).join("");
+      } else {
+        bodyHtml = urls.map((u, idx) => `<img class="sheet-img" src="${proxyUrl(u, false, buildSafeFilename(item, idx))}" alt="${escapeHtml(item.title)}" loading="lazy" />`).join("");
+      }
+
+      previewPane.innerHTML = `
+        <div class="preview-header">
+          <div class="preview-title-box">
+            <h2>${escapeHtml(item.title)}</h2>
+            <div class="sub">${escapeHtml(metaParts)}</div>
+          </div>
+          <div class="preview-actions">
+            ${item.source_url ? `<a class="btn btn-outline" href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener">原網頁 ↗</a>` : ""}
+            <button type="button" class="btn btn-primary desktop-only-dl" id="desktopDlBtn">📥 下載歌譜</button>
+            <button type="button" class="btn btn-line mobile-only-share" id="desktopLineBtn">📤 分享到 LINE</button>
+          </div>
+        </div>
+        <div class="preview-body">${bodyHtml}</div>
+      `;
+
+      const dlBtn = document.getElementById("desktopDlBtn");
+      if (dlBtn) dlBtn.onclick = () => downloadScore(item);
+      const lineBtn = document.getElementById("desktopLineBtn");
+      if (lineBtn) lineBtn.onclick = () => shareToLine(item);
+    }
+
+    function openMobileModal(item) {
+      const urls = item.file_urls || [];
+      mmTitle.textContent = item.title + (item.key_signature ? `（${item.key_signature}）` : "");
+      if (!urls.length) {
+        mmBody.innerHTML = `<div style="color:#cbd5e1;padding:40px 16px;">尚無歌譜檔案</div>`;
+      } else if (item.file_type === "pdf" || urls[0].toLowerCase().endsWith(".pdf")) {
+        mmBody.innerHTML = urls.map(u => `<iframe class="sheet-pdf" style="height:75vh;" src="${proxyUrl(u, false, item.title)}"></iframe>`).join("");
+      } else {
+        mmBody.innerHTML = urls.map((u, idx) => `<img src="${proxyUrl(u, false, buildSafeFilename(item, idx))}" alt="${escapeHtml(item.title)}" />`).join("");
+      }
+
+      mmFooter.innerHTML = `
+        <button type="button" class="btn btn-line" style="flex:2;min-height:46px;font-size:15px;" id="mmShareBtn">📤 分享到 LINE</button>
+        <button type="button" class="btn btn-outline" style="flex:1;min-height:46px;" id="mmDlBtn">📥 下載</button>
+      `;
+      document.getElementById("mmShareBtn").onclick = () => shareToLine(item);
+      document.getElementById("mmDlBtn").onclick = () => downloadScore(item);
+
+      mobileModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeMobileModal() {
+      mobileModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    searchInput.addEventListener("input", () => {
+      clearBtn.classList.toggle("visible", searchInput.value.length > 0);
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runSearch, 220);
+    });
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        clearTimeout(searchTimer);
+        runSearch();
+      }
+    });
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.classList.remove("visible");
+      searchInput.focus();
+    });
+    searchBtn.addEventListener("click", runSearch);
+
+    loadStats();
+  </script>
+</body>
+</html>
