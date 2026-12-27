@@ -48,12 +48,26 @@
     }
     .app-shell.has-results .hero-header {
       flex: 0;
-      padding: 14px 20px 12px;
+      padding: 12px 20px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       position: sticky;
       top: 0;
       z-index: 30;
+    }
+
+    .header-main {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app-shell.has-results .header-main {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      max-width: 1240px;
+      gap: 16px;
     }
 
     /* IseeU Wordmark */
@@ -64,9 +78,10 @@
       margin-bottom: 28px;
       cursor: pointer;
       user-select: none;
+      flex-shrink: 0;
     }
     .app-shell.has-results .brand-row {
-      margin-bottom: 12px;
+      margin-bottom: 0;
     }
     .brand-logo {
       font-size: 74px;
@@ -81,7 +96,7 @@
       color: var(--gold);
     }
     .app-shell.has-results .brand-logo {
-      font-size: 28px;
+      font-size: 26px;
       letter-spacing: -0.5px;
     }
 
@@ -497,6 +512,9 @@
       }
       .preview-pane { display: none; }
       .hero-header { padding: 11vh 16px 24px; }
+      .app-shell.has-results .hero-header { padding: 10px 12px; }
+      .app-shell.has-results .header-main { gap: 10px; }
+      .app-shell.has-results .brand-logo { font-size: 22px; }
       .brand-logo { font-size: 56px; }
       .shortcuts-grid { gap: 6px 4px; }
       .shortcut-tile { width: 82px; padding: 10px 2px; }
@@ -506,21 +524,23 @@
 <body>
   <div id="appShell" class="app-shell">
     <header class="hero-header">
-      <div class="brand-row" onclick="resetHome()" title="回到 IseeU 首頁">
-        <div class="brand-logo">Isee<span class="accent-u">U</span></div>
-      </div>
+      <div class="header-main">
+        <div class="brand-row" onclick="resetHome()" title="回到 IseeU 首頁">
+          <div class="brand-logo">Isee<span class="accent-u">U</span></div>
+        </div>
 
-      <div class="search-wrap">
-        <div class="search-box">
-          <span class="search-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          </span>
-          <input id="searchInput" type="search" placeholder="搜尋 IseeU 歌譜（歌名、團體、調性、繁簡皆可）" autocomplete="off" />
-          <button id="clearBtn" class="clear-btn" type="button" title="清除">✕</button>
-          <button id="searchBtn" class="search-btn" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
-            找譜
-          </button>
+        <div class="search-wrap">
+          <div class="search-box">
+            <span class="search-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </span>
+            <input id="searchInput" type="search" placeholder="搜尋 IseeU 歌譜（歌名、團體、調性、繁簡皆可）" autocomplete="off" />
+            <button id="clearBtn" class="clear-btn" type="button" title="清除">✕</button>
+            <button id="searchBtn" class="search-btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+              找譜
+            </button>
+          </div>
         </div>
       </div>
 
@@ -550,8 +570,9 @@
   <!-- Mobile Full-screen Sheet Viewer -->
   <div id="mobileModal" class="mobile-modal" role="dialog" aria-modal="true">
     <div class="mm-header">
+      <div onclick="closeMobileModal(); resetHome();" style="font-size:19px;font-weight:700;color:#fff;letter-spacing:-0.5px;cursor:pointer;flex-shrink:0;" title="回到 IseeU 首頁">Isee<span style="color:var(--gold);">U</span></div>
       <div id="mmTitle" class="mm-title">歌譜預覽</div>
-      <button type="button" class="btn btn-outline" style="padding:6px 12px;font-size:13px;" onclick="closeMobileModal()">✕ 關閉</button>
+      <button type="button" class="btn btn-outline" style="padding:6px 12px;font-size:13px;flex-shrink:0;" onclick="closeMobileModal()">← 返回</button>
     </div>
     <div id="mmBody" class="mm-body"></div>
     <div id="mmFooter" class="mm-footer"></div>
@@ -752,6 +773,9 @@
         return;
       }
       appShell.classList.add("has-results");
+      if (!history.state || history.state.view !== "results") {
+        history.pushState({ view: "results" }, "");
+      }
       renderActiveFilter();
       resultsMeta.textContent = "搜尋中…";
 
@@ -934,12 +958,59 @@
 
       mobileModal.classList.add("open");
       document.body.style.overflow = "hidden";
+      if (!history.state || history.state.view !== "modal") {
+        history.pushState({ view: "modal" }, "");
+      }
     }
 
-    function closeMobileModal() {
+    function closeMobileModal(fromPopState = false) {
+      if (!mobileModal.classList.contains("open")) return;
       mobileModal.classList.remove("open");
       document.body.style.overflow = "";
+      if (!fromPopState && history.state && history.state.view === "modal") {
+        history.back();
+      }
     }
+
+    function goBackOneStep() {
+      if (mobileModal.classList.contains("open")) {
+        closeMobileModal();
+      } else if (appShell.classList.contains("has-results")) {
+        resetHome();
+      }
+    }
+
+    // Support browser Back button / iOS edge-swipe via History API
+    window.addEventListener("popstate", () => {
+      if (mobileModal.classList.contains("open")) {
+        closeMobileModal(true);
+      } else if (appShell.classList.contains("has-results")) {
+        resetHome();
+      }
+    });
+
+    // Support left-to-right swipe anywhere on screen to go back one step
+    let _swipeStartX = 0;
+    let _swipeStartY = 0;
+    let _swipeActive = false;
+    document.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) {
+        _swipeActive = false;
+        return;
+      }
+      _swipeStartX = e.touches[0].clientX;
+      _swipeStartY = e.touches[0].clientY;
+      _swipeActive = true;
+    }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      if (!_swipeActive || !e.changedTouches.length) return;
+      _swipeActive = false;
+      const dx = e.changedTouches[0].clientX - _swipeStartX;
+      const dy = e.changedTouches[0].clientY - _swipeStartY;
+      if (dx > 75 && Math.abs(dy) < 60) {
+        goBackOneStep();
+      }
+    }, { passive: true });
 
     searchInput.addEventListener("input", () => {
       clearBtn.classList.toggle("visible", searchInput.value.length > 0);
