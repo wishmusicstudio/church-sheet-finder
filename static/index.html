@@ -725,8 +725,8 @@
         .replace(/"/g, "&quot;");
     }
 
-    function isMobileViewport() {
-      return window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches;
+    function isCompactLayout() {
+      return window.matchMedia("(max-width: 900px)").matches;
     }
 
     function proxyUrl(rawUrl, download = false, filename = "sheet") {
@@ -982,7 +982,7 @@
 
       currentItems.forEach((item, idx) => {
         resultsList.appendChild(createScoreCard(item));
-        if (idx === 0 && !isMobileViewport()) {
+        if (idx === 0 && !isCompactLayout()) {
           selectScore(item, false);
         }
       });
@@ -995,7 +995,7 @@
         el.classList.toggle("selected", currentItems[i] && currentItems[i].id === item.id);
       });
 
-      if (isMobileViewport() && openModalOnMobile) {
+      if (isCompactLayout() && openModalOnMobile) {
         openMobileModal(item);
       } else {
         renderDesktopPreview(item);
