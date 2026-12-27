@@ -823,6 +823,96 @@
 
     let activeSearchController = null;
 
+    let totalMatched = 0;
+    let hasMoreScores = false;
+    let isLoadingMore = false;
+    let loadMoreObserver = null;
+
+    function updateResultsMeta() {
+      resultsMeta.textContent = `找到 ${totalMatched} 份歌譜${totalMatched > currentItems.length ? `（已顯示 ${currentItems.length} 筆）` : ""}`;
+    }
+
+    function createScoreCard(item) {
+      const card = document.createElement("div");
+      card.className = "result-card" + (selectedItem && selectedItem.id === item.id ? " selected" : "");
+      const badges = [];
+      if (item.group_name) badges.push(`<span class="badge badge-team">${escapeHtml(item.group_name)}</span>`);
+      if (item.key_signature) badges.push(`<span class="badge badge-key">${escapeHtml(item.key_signature)}</span>`);
+      if (item.songbook) badges.push(`<span class="badge badge-book">${escapeHtml(item.songbook)}</span>`);
+      if (item.file_type === "pdf") badges.push(`<span class="badge badge-pdf">PDF</span>`);
+
+      card.innerHTML = `
+        <div class="rc-title">${escapeHtml(item.title)}</div>
+        <div class="rc-badges">${badges.join("")}</div>
+      `;
+      card.onclick = () => selectScore(item);
+      return card;
+    }
+
+    function attachLoadMoreSentinel() {
+      const old = document.getElementById("loadMoreSentinel");
+      if (old) old.remove();
+      if (loadMoreObserver) {
+        loadMoreObserver.disconnect();
+        loadMoreObserver = null;
+      }
+      if (!hasMoreScores) return;
+
+      const sentinel = document.createElement("div");
+      sentinel.id = "loadMoreSentinel";
+      sentinel.style.cssText = "padding:14px;text-align:center;";
+      const remaining = totalMatched - currentItems.length;
+      sentinel.innerHTML = `<button type="button" class="btn btn-outline" style="width:100%;font-size:13px;" id="loadMoreBtn">往下滑載入更多（還有 ${remaining} 份）</button>`;
+      resultsList.appendChild(sentinel);
+
+      document.getElementById("loadMoreBtn").onclick = loadMoreScores;
+      if ("IntersectionObserver" in window) {
+        loadMoreObserver = new IntersectionObserver((entries) => {
+          if (entries.some(e => e.isIntersecting)) {
+            loadMoreScores();
+          }
+        }, { rootMargin: "180px" });
+        loadMoreObserver.observe(sentinel);
+      }
+    }
+
+    async function loadMoreScores() {
+      if (isLoadingMore || !hasMoreScores) return;
+      isLoadingMore = true;
+      const sentinel = document.getElementById("loadMoreSentinel");
+      if (sentinel) {
+        sentinel.innerHTML = `<div class="loading-box" style="padding:14px;"><div class="spinner" style="width:22px;height:22px;"></div><div>正在載入下 40 份歌譜…</div></div>`;
+      }
+
+      const q = searchInput.value.trim();
+      const params = new URLSearchParams({
+        q,
+        limit: "40",
+        offset: String(currentItems.length),
+      });
+      if (activeGroup) params.set("group", activeGroup);
+
+      try {
+        const res = await fetch(`/api/scores/search?${params.toString()}`);
+        const data = await res.json();
+        const newItems = data.items || [];
+        if (sentinel) sentinel.remove();
+        newItems.forEach(item => {
+          currentItems.push(item);
+          resultsList.appendChild(createScoreCard(item));
+        });
+        totalMatched = data.total_matched || currentItems.length;
+        hasMoreScores = Boolean(data.has_more);
+        updateResultsMeta();
+        attachLoadMoreSentinel();
+      } catch (e) {
+        showToast("載入更多歌譜失敗，請重試");
+        attachLoadMoreSentinel();
+      } finally {
+        isLoadingMore = false;
+      }
+    }
+
     async function runSearch() {
       const q = searchInput.value.trim();
       if (!q && !activeGroup) {
@@ -839,6 +929,12 @@
         activeSearchController.abort();
       }
       activeSearchController = new AbortController();
+      isLoadingMore = false;
+      hasMoreScores = false;
+      if (loadMoreObserver) {
+        loadMoreObserver.disconnect();
+        loadMoreObserver = null;
+      }
 
       resultsMeta.textContent = "正在讀取資料庫…";
       resultsList.innerHTML = `<div class="loading-box"><div class="spinner"></div><div>正在讀取雲端歌譜資料庫，請稍候…</div></div>`;
@@ -850,7 +946,7 @@
         showToast("正在讀取雲端譜庫，請稍候…");
       }, 350);
 
-      const params = new URLSearchParams({ q, limit: "40" });
+      const params = new URLSearchParams({ q, limit: "40", offset: "0" });
       if (activeGroup) params.set("group", activeGroup);
 
       try {
@@ -859,7 +955,9 @@
         });
         const data = await res.json();
         currentItems = data.items || [];
-        resultsMeta.textContent = `找到 ${data.total_matched} 份歌譜${data.total_matched > currentItems.length ? `（顯示前 ${currentItems.length} 筆）` : ""}`;
+        totalMatched = data.total_matched || currentItems.length;
+        hasMoreScores = Boolean(data.has_more);
+        updateResultsMeta();
         toastEl.classList.remove("show");
         renderResults();
       } catch (e) {
@@ -883,25 +981,12 @@
       }
 
       currentItems.forEach((item, idx) => {
-        const card = document.createElement("div");
-        card.className = "result-card" + (selectedItem && selectedItem.id === item.id ? " selected" : "");
-        const badges = [];
-        if (item.group_name) badges.push(`<span class="badge badge-team">${escapeHtml(item.group_name)}</span>`);
-        if (item.key_signature) badges.push(`<span class="badge badge-key">${escapeHtml(item.key_signature)}</span>`);
-        if (item.songbook) badges.push(`<span class="badge badge-book">${escapeHtml(item.songbook)}</span>`);
-        if (item.file_type === "pdf") badges.push(`<span class="badge badge-pdf">PDF</span>`);
-
-        card.innerHTML = `
-          <div class="rc-title">${escapeHtml(item.title)}</div>
-          <div class="rc-badges">${badges.join("")}</div>
-        `;
-        card.onclick = () => selectScore(item);
-        resultsList.appendChild(card);
-
+        resultsList.appendChild(createScoreCard(item));
         if (idx === 0 && !isMobileViewport()) {
           selectScore(item, false);
         }
       });
+      attachLoadMoreSentinel();
     }
 
     function selectScore(item, openModalOnMobile = true) {
