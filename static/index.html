@@ -478,6 +478,36 @@
       to { transform: rotate(360deg); }
     }
 
+    /* Full-screen centered loading overlay (clearly visible on Phone, iPad & Desktop) */
+    .global-loader {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 16, 18, 0.55);
+      backdrop-filter: blur(2px);
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .global-loader.show {
+      display: flex;
+    }
+    .global-loader-card {
+      background: #2d2e31;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+    }
+
     /* Mobile Modal Sheet Viewer */
     .mobile-modal {
       display: none;
@@ -633,6 +663,12 @@
   </div>
 
   <div id="toast" class="toast"></div>
+  <div id="globalLoader" class="global-loader" aria-live="polite">
+    <div class="global-loader-card">
+      <div class="spinner"></div>
+      <div id="globalLoaderText">歌譜搜尋中…</div>
+    </div>
+  </div>
 
   <script>
     const appShell = document.getElementById("appShell");
@@ -649,6 +685,26 @@
     const mmBody = document.getElementById("mmBody");
     const mmFooter = document.getElementById("mmFooter");
     const toastEl = document.getElementById("toast");
+    const globalLoader = document.getElementById("globalLoader");
+    const globalLoaderText = document.getElementById("globalLoaderText");
+    let _loaderShownAt = 0;
+    let _loaderHideTimer = null;
+
+    function showGlobalLoader(msg = "歌譜搜尋中…") {
+      clearTimeout(_loaderHideTimer);
+      globalLoaderText.textContent = msg;
+      globalLoader.classList.add("show");
+      _loaderShownAt = Date.now();
+    }
+
+    function hideGlobalLoader() {
+      const elapsed = Date.now() - _loaderShownAt;
+      const wait = Math.max(0, 350 - elapsed);
+      clearTimeout(_loaderHideTimer);
+      _loaderHideTimer = setTimeout(() => {
+        globalLoader.classList.remove("show");
+      }, wait);
+    }
 
     // Refined Google-style minimalist SVG icons (matching dark-mode circular shortcuts)
     const SVG_ICONS = {
@@ -1109,14 +1165,14 @@
       loader.style.cssText = "margin:24px auto;max-width:300px;width:100%;";
       loader.innerHTML = `<div class="spinner"></div><div>歌譜搜尋中…</div>`;
       container.appendChild(loader);
-      showToast("歌譜搜尋中…");
+      showGlobalLoader("歌譜搜尋中…");
 
       let remaining = urls.length;
       const onDone = () => {
         remaining -= 1;
         if (loader.parentNode) loader.remove();
         if (remaining <= 0) {
-          toastEl.classList.remove("show");
+          hideGlobalLoader();
         }
       };
 
