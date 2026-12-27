@@ -7,10 +7,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IseeU" />
   <meta name="theme-color" content="#202124" />
-  <link rel="icon" type="image/png" href="/static/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/icon-180.png" />
-  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+  <link rel="manifest" href="/manifest.json" />
   <title>IseeU — 教會司琴找譜</title>
+  <script src="/sb-search.js"></script>
   <style>
     :root {
       --bg: #202124;
@@ -810,10 +811,38 @@
       searchInput.focus();
     }
 
+    let useDirectSupabase = location.hostname.endsWith(".pages.dev");
+
+    async function apiGetStats() {
+      if (!useDirectSupabase) {
+        try {
+          const res = await fetch("/api/stats");
+          if (res.ok) return await res.json();
+        } catch (e) {}
+        useDirectSupabase = true;
+      }
+      return await window.IseeUStaticEngine.getStats();
+    }
+
+    async function apiSearchScores({ q, group, limit, offset, signal }) {
+      if (!useDirectSupabase) {
+        const params = new URLSearchParams({ q, limit: String(limit), offset: String(offset) });
+        if (group) params.set("group", group);
+        try {
+          const res = await fetch(`/api/scores/search?${params.toString()}`, { signal });
+          if (res.ok) return await res.json();
+          useDirectSupabase = true;
+        } catch (e) {
+          if (e && e.name === "AbortError") throw e;
+          useDirectSupabase = true;
+        }
+      }
+      return await window.IseeUStaticEngine.searchScores({ q, group, limit, offset });
+    }
+
     async function loadStats() {
       try {
-        const res = await fetch("/api/stats");
-        statsData = await res.json();
+        statsData = await apiGetStats();
         renderShortcuts();
       } catch (e) {}
     }
@@ -948,16 +977,13 @@
       }
 
       const q = searchInput.value.trim();
-      const params = new URLSearchParams({
-        q,
-        limit: "40",
-        offset: String(currentItems.length),
-      });
-      if (activeGroup) params.set("group", activeGroup);
-
       try {
-        const res = await fetch(`/api/scores/search?${params.toString()}`);
-        const data = await res.json();
+        const data = await apiSearchScores({
+          q,
+          group: activeGroup,
+          limit: 40,
+          offset: currentItems.length,
+        });
         const newItems = data.items || [];
         if (sentinel) sentinel.remove();
         newItems.forEach(item => {
@@ -1009,14 +1035,14 @@
         showToast("正在讀取雲端譜庫，請稍候…");
       }, 350);
 
-      const params = new URLSearchParams({ q, limit: "40", offset: "0" });
-      if (activeGroup) params.set("group", activeGroup);
-
       try {
-        const res = await fetch(`/api/scores/search?${params.toString()}`, {
+        const data = await apiSearchScores({
+          q,
+          group: activeGroup,
+          limit: 40,
+          offset: 0,
           signal: activeSearchController.signal,
         });
-        const data = await res.json();
         currentItems = data.items || [];
         totalMatched = data.total_matched || currentItems.length;
         hasMoreScores = Boolean(data.has_more);
