@@ -214,7 +214,7 @@
       </section>
 
       <section class="panel">
-        <h2>同工許願留言箱（最新 30 筆）</h2>
+        <h2>同工許願排行（最多前 30 筆）</h2>
         <div id="wishesList"></div>
       </section>
     </div>
@@ -354,12 +354,13 @@
         el.innerHTML = `<div class="empty">尚無同工許願留言</div>`;
         return;
       }
-      el.innerHTML = list.map(item => `
+      el.innerHTML = list.map((item, i) => `
         <div class="list-row" style="align-items:flex-start;">
           <div>
-            <div>${esc(item.content)}</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(item.created_at)} · ${esc(DEVICE_LABELS[item.device] || item.device)}${item.query ? ` · 搜尋「${esc(item.query)}」` : ""}</div>
+            <div>${i + 1}. ${esc(item.content)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;">最近 ${esc(item.created_at)}${item.query ? ` · 搜尋「${esc(item.query)}」` : ""}</div>
           </div>
+          <span class="count-pill">${item.cnt || 1} 次</span>
         </div>
       `).join("");
     }
