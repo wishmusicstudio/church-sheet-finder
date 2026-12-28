@@ -1,6 +1,6 @@
-const SHELL_CACHE = "iseeu-shell-v3";
-const DATA_CACHE = "iseeu-data-v3";
-const SHEET_CACHE = "iseeu-sheets-v3";
+const SHELL_CACHE = "iseeu-shell-v13";
+const DATA_CACHE = "iseeu-data-v12";
+const SHEET_CACHE = "iseeu-sheets-v12";
 
 const SHELL_URLS = [
   "/",
@@ -30,7 +30,7 @@ self.addEventListener("activate", (event) => {
 async function networkFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   try {
-    const resp = await fetch(request);
+    const resp = await fetch(request, { cache: "no-store" });
     if (resp && resp.ok) {
       cache.put(request, resp.clone()).catch(() => {});
     }
