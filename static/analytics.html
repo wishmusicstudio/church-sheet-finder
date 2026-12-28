@@ -168,8 +168,8 @@
       border-radius: 3px 3px 0 0;
       min-height: 2px;
     }
-    .bar-num { font-size: 9.5px; color: var(--muted); line-height: 1; }
-    .bar-date { font-size: 9.5px; color: var(--muted); white-space: nowrap; line-height: 1; }
+    .bar-num { font-size: 9.5px; color: var(--muted); height: 13px; line-height: 13px; }
+    .bar-date { font-size: 9.5px; color: var(--muted); white-space: nowrap; height: 14px; line-height: 14px; }
 
     /* 3-Column Bento Grid for 100% single-screen overview */
     .bento-grid {
@@ -436,13 +436,17 @@
       }
       const maxV = Math.max(1, ...daily.map(d => d.visitors || 0));
       el.innerHTML = daily.map((d, idx) => {
-        const pct = Math.max(4, Math.round(((d.visitors || 0) / maxV) * 100));
+        const v = d.visitors || 0;
+        const pct = v > 0 ? Math.max(8, Math.round((v / maxV) * 100)) : 0;
+        const barStyle = v > 0
+          ? `height:${pct}%;`
+          : `height:2px;background:rgba(255,255,255,0.1);`;
         const showDate = daily.length <= 15 || idx === 0 || idx === daily.length - 1 || idx % (daily.length > 45 ? 10 : 3) === 0;
-        const label = showDate ? d.day.slice(5) : "";
+        const label = showDate ? d.day.slice(5) : "&nbsp;";
         return `
-          <div class="bar-col" title="${d.day}：${d.visitors} 人｜搜尋 ${d.searches} 次｜開譜 ${d.sheet_actions} 次">
-            <div class="bar-num">${d.visitors || ""}</div>
-            <div class="bar-track"><div class="bar-fill" style="height:${pct}%;"></div></div>
+          <div class="bar-col" title="${d.day}：${v} 人｜搜尋 ${d.searches} 次｜開譜 ${d.sheet_actions} 次">
+            <div class="bar-num">${v || ""}</div>
+            <div class="bar-track"><div class="bar-fill" style="${barStyle}"></div></div>
             <div class="bar-date">${label}</div>
           </div>
         `;
