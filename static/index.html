@@ -863,6 +863,57 @@
       background: #ffffff;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
     }
+
+    .disclaimer-trigger {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .disclaimer-trigger:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+    .disclaimer-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      background: rgba(15, 16, 18, 0.72);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .disclaimer-modal.open { display: flex; }
+    .disclaimer-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 22px 18px;
+      box-shadow: var(--shadow-lg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 13.5px;
+    }
+    .disclaimer-card h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #ffffff;
+    }
+    .disclaimer-card ol {
+      margin: 0 0 16px;
+      padding-left: 18px;
+      color: #cbd5e1;
+    }
+    .disclaimer-card li { margin-bottom: 8px; }
+    .disclaimer-card a { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -910,8 +961,22 @@
     </main>
 
     <footer class="site-footer">
-      <div>本站僅提供公開連結索引，版權歸原網站及創作者所有・移除聯繫：<a href="mailto:wishmusicstudio@gmail.com" style="color:inherit;text-decoration:underline;">wishmusicstudio@gmail.com</a></div>
+      <button type="button" class="disclaimer-trigger" id="disclaimerOpenBtn">免責聲明</button>
     </footer>
+  </div>
+
+  <div id="disclaimerModal" class="disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+    <div class="disclaimer-card">
+      <h3 id="disclaimerTitle">教會內部服事使用與免責聲明</h3>
+      <ol>
+        <li><strong>僅供教會內部使用</strong>：本工具（IseeU）係個人義務開發，純屬非營利性質，僅供本教會敬拜部及司琴同工於主日與聚會服事查閱使用，請勿對外公開散佈或用於任何商業用途。</li>
+        <li><strong>版權歸屬</strong>：本平台所索引及收錄之詩歌與樂譜圖檔，其著作權及版權均歸原詞曲創作人、原音樂事工、製譜團隊及相關權利人所有。</li>
+        <li><strong>聯絡移除</strong>：本平台無任何侵害版權之意圖；若有版權疑慮，請聯繫 <a href="mailto:wishmusicstudio@gmail.com">wishmusicstudio@gmail.com</a>，收到通知後將立即配合下架處理。</li>
+      </ol>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="disclaimerCloseBtn" style="padding:8px 18px;font-size:13px;">我知道了</button>
+      </div>
+    </div>
   </div>
 
   <div id="sheetViewer" class="sheet-viewer">
@@ -1713,6 +1778,20 @@
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    const disclaimerModal = document.getElementById("disclaimerModal");
+    const disclaimerOpenBtn = document.getElementById("disclaimerOpenBtn");
+    const disclaimerCloseBtn = document.getElementById("disclaimerCloseBtn");
+    if (disclaimerOpenBtn && disclaimerModal) {
+      disclaimerOpenBtn.addEventListener("click", () => disclaimerModal.classList.add("open"));
+      disclaimerCloseBtn.addEventListener("click", () => disclaimerModal.classList.remove("open"));
+      disclaimerModal.addEventListener("click", (e) => {
+        if (e.target === disclaimerModal) disclaimerModal.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") disclaimerModal.classList.remove("open");
+      });
     }
   </script>
 </body>
