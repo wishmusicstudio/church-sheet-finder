@@ -300,6 +300,7 @@
         group_name: String(details.group_name || "").slice(0, 80),
         song_title: String(details.song_title || "").slice(0, 160),
         device: detectDevice(),
+        results_count: details.results_count !== undefined ? Number(details.results_count) : -1,
       };
       fetch(`${SB_URL}/rest/v1/usage_events`, {
         method: "POST",
@@ -313,6 +314,27 @@
         keepalive: true,
       }).catch(() => {});
     } catch (e) {}
+  }
+
+  async function submitWish(content, query = "") {
+    const text = String(content || "").trim();
+    if (!text) return false;
+    const res = await fetch(`${SB_URL}/rest/v1/user_wishes`, {
+      method: "POST",
+      headers: {
+        apikey: SB_ANON,
+        Authorization: `Bearer ${SB_ANON}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        visitor_id: getVisitorId(),
+        content: text.slice(0, 300),
+        query: String(query || "").slice(0, 120),
+        device: detectDevice(),
+      }),
+    });
+    return res.ok;
   }
 
   async function getAnalytics(daysBack = 30) {
@@ -329,5 +351,5 @@
     return res.json();
   }
 
-  global.IseeUStaticEngine = { loadAllRows, getStats, searchScores, trackEvent, getAnalytics };
+  global.IseeUStaticEngine = { loadAllRows, getStats, searchScores, trackEvent, submitWish, getAnalytics };
 })(window);

@@ -209,6 +209,18 @@
 
     <div class="two-col">
       <section class="panel">
+        <h2>查無結果的關鍵字排行（缺譜雷達）</h2>
+        <div id="zeroQueriesList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>同工許願留言箱（最新 30 筆）</h2>
+        <div id="wishesList"></div>
+      </section>
+    </div>
+
+    <div class="two-col">
+      <section class="panel">
         <h2>敬拜團體熱度排行</h2>
         <div id="topGroupsList"></div>
       </section>
@@ -235,6 +247,8 @@
         renderDailyChart(data.daily || []);
         renderTopSongs(data.top_songs || []);
         renderTopQueries(data.top_queries || []);
+        renderZeroQueries(data.zero_result_queries || []);
+        renderWishes(data.recent_wishes || []);
         renderTopGroups(data.top_groups || []);
         renderDevices(data.devices || []);
       } catch (e) {
@@ -316,6 +330,36 @@
         <div class="list-row">
           <span>${i + 1}. ${esc(item.query)}</span>
           <span class="count-pill">${item.cnt} 次</span>
+        </div>
+      `).join("");
+    }
+
+    function renderZeroQueries(list) {
+      const el = document.getElementById("zeroQueriesList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">目前沒有查無結果的搜尋</div>`;
+        return;
+      }
+      el.innerHTML = list.map((item, i) => `
+        <div class="list-row">
+          <span>${i + 1}. ${esc(item.query)}</span>
+          <span class="count-pill" style="color:#f28b82;background:rgba(242,139,130,0.14);">${item.cnt} 次</span>
+        </div>
+      `).join("");
+    }
+
+    function renderWishes(list) {
+      const el = document.getElementById("wishesList");
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">尚無同工許願留言</div>`;
+        return;
+      }
+      el.innerHTML = list.map(item => `
+        <div class="list-row" style="align-items:flex-start;">
+          <div>
+            <div>${esc(item.content)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(item.created_at)} · ${esc(DEVICE_LABELS[item.device] || item.device)}${item.query ? ` · 搜尋「${esc(item.query)}」` : ""}</div>
+          </div>
         </div>
       `).join("");
     }
