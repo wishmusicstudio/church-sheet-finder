@@ -139,19 +139,27 @@
       display: flex;
       align-items: flex-end;
       gap: 3px;
-      height: 82px;
-      padding-top: 8px;
-      overflow-x: auto;
+      height: 92px;
+      padding-top: 4px;
+      overflow: hidden;
     }
     .bar-col {
       flex: 1;
-      min-width: 14px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       height: 100%;
       justify-content: flex-end;
-      gap: 2px;
+      gap: 3px;
+    }
+    .bar-track {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
     }
     .bar-fill {
       width: 100%;
@@ -427,13 +435,14 @@
         return;
       }
       const maxV = Math.max(1, ...daily.map(d => d.visitors || 0));
-      el.innerHTML = daily.map(d => {
-        const pct = Math.max(3, Math.round(((d.visitors || 0) / maxV) * 100));
-        const label = d.day.slice(5);
+      el.innerHTML = daily.map((d, idx) => {
+        const pct = Math.max(4, Math.round(((d.visitors || 0) / maxV) * 100));
+        const showDate = daily.length <= 15 || idx === 0 || idx === daily.length - 1 || idx % (daily.length > 45 ? 10 : 3) === 0;
+        const label = showDate ? d.day.slice(5) : "";
         return `
           <div class="bar-col" title="${d.day}：${d.visitors} 人｜搜尋 ${d.searches} 次｜開譜 ${d.sheet_actions} 次">
             <div class="bar-num">${d.visitors || ""}</div>
-            <div class="bar-fill" style="height:${pct}%;"></div>
+            <div class="bar-track"><div class="bar-fill" style="height:${pct}%;"></div></div>
             <div class="bar-date">${label}</div>
           </div>
         `;
