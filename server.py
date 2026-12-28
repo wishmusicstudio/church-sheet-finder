@@ -122,7 +122,7 @@ def _enrich_row(r):
     key_sig = (r.get("key_signature") or "").strip()
     raw_title = (r.get("raw_title") or "").strip()
     group_name = _infer_worship_group(title, raw_title, artist, songbook)
-    norm = (r.get("normalized_key") or "").strip() or normalize_key(title)
+    norm = normalize_key(title)
     norm_extra = normalize_key(f"{title} {raw_title} {artist} {group_name} {songbook} {team} {key_sig}")
     display_title = to_traditional(title)
     return {
