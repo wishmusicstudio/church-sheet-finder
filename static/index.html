@@ -1510,16 +1510,9 @@
       });
       attachLoadMoreSentinel();
 
-      if (!hasMoreScores) {
-        const wishHint = document.createElement("div");
-        wishHint.style.cssText = "padding:10px 4px;text-align:center;";
-        wishHint.innerHTML = `<button type="button" class="disclaimer-trigger" id="inlineWishToggle">找不到想要的歌或功能？點此許願</button>`;
-        resultsList.appendChild(wishHint);
-        document.getElementById("inlineWishToggle").onclick = () => {
-          wishHint.innerHTML = "";
-          renderWishBox(wishHint, searchInput.value.trim());
-        };
-      }
+      const wishSection = document.createElement("div");
+      renderWishBox(wishSection, searchInput.value.trim());
+      resultsList.appendChild(wishSection);
     }
 
     function handleHistoryNav() {
