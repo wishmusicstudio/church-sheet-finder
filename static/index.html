@@ -36,6 +36,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
+      overflow-x: hidden;
     }
 
     .app-shell {
@@ -44,8 +45,7 @@
       flex-direction: column;
     }
     .app-shell:not(.has-results) {
-      height: 100dvh;
-      overflow: hidden;
+      min-height: 100dvh;
     }
 
     /* Google New Tab Hero (positioned at ~14vh from top, matching Chrome) */
@@ -78,7 +78,8 @@
       flex-direction: row;
       align-items: center;
       justify-content: flex-start;
-      max-width: 1240px; margin: 0 auto;
+      max-width: 740px;
+      margin: 0 auto;
       gap: 16px;
     }
 
@@ -117,6 +118,12 @@
       width: 100%;
       max-width: 660px;
       position: relative;
+    }
+    .app-shell.has-results .search-wrap {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      max-width: none;
     }
     .search-box {
       display: flex;
@@ -183,6 +190,70 @@
       transition: background 0.15s;
     }
     .search-btn:hover { background: #e2e5e7; }
+
+    /* Search Autocomplete Dropdown (clean white card matching search pill) */
+    .suggest-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      z-index: 60;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .suggest-dropdown.open {
+      display: block;
+    }
+    .suggest-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f3f4;
+      transition: background 0.12s;
+    }
+    .suggest-item:last-child {
+      border-bottom: none;
+    }
+    .suggest-item:hover, .suggest-item.active {
+      background: #f1f3f4;
+    }
+    .suggest-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .suggest-icon {
+      color: #5f6368;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+    }
+    .suggest-title {
+      font-size: 15px;
+      color: #202124;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .suggest-meta {
+      font-size: 12.5px;
+      color: #5f6368;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     /* Circular Shortcut Grid (ONLY visible before searching, Google New Tab style) */
     .shortcuts-grid {
@@ -272,55 +343,185 @@
       margin: 0 auto;
     }
 
-    /* Split Workspace when searching */
+    /* Split Workspace when searching -> Clean single-column Google Search style */
     .results-workspace {
       display: none;
       flex: 1;
       width: 100%;
-      max-width: 1280px;
+      max-width: 780px;
       margin: 0 auto;
       padding: 16px 20px 36px;
-      gap: 20px;
+      gap: 14px;
     }
     .app-shell.has-results .results-workspace {
-      display: grid;
-      grid-template-columns: minmax(300px, 410px) 1fr;
-      align-items: start;
+      display: flex;
+      flex-direction: column;
     }
 
     .results-pane {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      width: 100%;
     }
     .results-meta {
       font-size: 13px;
       color: var(--muted);
       padding: 0 4px;
     }
+
+    /* CWY Brand / Product Banner */
+    .cwy-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(135deg, rgba(246, 213, 142, 0.12), rgba(138, 180, 248, 0.08));
+      border: 1px solid rgba(246, 213, 142, 0.35);
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .cwy-banner:hover {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(246, 213, 142, 0.18), rgba(138, 180, 248, 0.12));
+      transform: translateY(-1px);
+    }
+    .cwy-banner-home {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 22px;
+    }
+    .app-shell.has-results .cwy-banner-home {
+      display: none;
+    }
+    .cwy-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .cwy-badge {
+      background: rgba(246, 213, 142, 0.2);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cwy-text {
+      min-width: 0;
+    }
+    .cwy-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .cwy-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cwy-cta {
+      background: var(--gold);
+      color: #202124;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 600px) {
+      .cwy-banner { padding: 10px 12px; gap: 10px; }
+      .cwy-sub { display: none; }
+      .cwy-cta { padding: 6px 11px; font-size: 12px; }
+      .app-shell.has-results .search-box { padding: 4px 6px 4px 12px; gap: 6px; min-height: 40px; }
+      .app-shell.has-results .search-btn { padding: 7px 11px; font-size: 13px; }
+      .app-shell.has-results .clear-btn { width: 24px; height: 24px; font-size: 12px; }
+    }
     .result-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px 15px;
+      padding: 14px 16px;
       cursor: pointer;
       transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .result-card:hover {
       background: var(--surface-hover);
       border-color: #5f6368;
     }
-    .result-card.selected {
-      border-color: var(--accent);
-      background: #303642;
-      box-shadow: 0 0 0 1px var(--accent);
+    .rc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
     }
     .rc-title {
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 700;
       color: #ffffff;
       line-height: 1.35;
       margin-bottom: 6px;
+    }
+    .rc-source-host {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .rc-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .rc-action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .rc-action-btn:hover {
+      background: #3c4043;
+    }
+    .rc-action-primary {
+      background: var(--accent);
+      color: #202124;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .rc-action-primary:hover {
+      background: #a4c6fa;
+    }
+    .rc-tip {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
     }
     .rc-badges {
       display: flex;
@@ -575,10 +776,8 @@
 
     @media (max-width: 900px) {
       .app-shell.has-results .results-workspace {
-        grid-template-columns: 1fr;
         padding: 12px 14px 30px;
       }
-      .preview-pane { display: none; }
       .hero-header { padding: calc(21vh + env(safe-area-inset-top)) 14px 8px; }
       .app-shell.has-results .hero-header { padding: calc(10px + env(safe-area-inset-top)) 12px 10px; }
       .app-shell.has-results .header-main { gap: 10px; }
@@ -607,6 +806,63 @@
         flex-shrink: 0;
       }
     }
+    /* Multi-page self-hosted sheet viewer (?sheet=id) */
+    .sheet-viewer {
+      display: none;
+      min-height: 100dvh;
+      flex-direction: column;
+      background: #17181a;
+    }
+    .sheet-viewer.active {
+      display: flex;
+    }
+    .sv-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sv-title-box {
+      min-width: 0;
+      flex: 1;
+    }
+    .sv-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sv-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .sv-body {
+      flex: 1;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 12px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .sv-body img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -629,42 +885,44 @@
               找譜
             </button>
           </div>
+          <div id="suggestDropdown" class="suggest-dropdown" role="listbox"></div>
         </div>
       </div>
 
       <!-- Circular Shortcuts: ONLY shown on initial unsearched page -->
       <div id="shortcutsGrid" class="shortcuts-grid"></div>
 
+      <!-- CWY Ad Banner (Home) -->
+      <div id="cwyHomeBannerWrap" style="width:100%;display:flex;justify-content:center;"></div>
+
       <!-- Active Group Badge: ONLY shown when filtering by a group -->
       <div id="activeFilterBar" class="active-filter-bar"></div>
     </header>
 
     <main class="results-workspace">
+      <!-- CWY Ad Banner (Results Page) -->
+      <div id="cwyResultsBannerWrap"></div>
+
       <section class="results-pane">
         <div id="resultsMeta" class="results-meta"></div>
         <div id="resultsList" style="display:flex;flex-direction:column;gap:10px;"></div>
       </section>
-
-      <section id="previewPane" class="preview-pane">
-        <div class="empty-preview">點選左側任一詩歌，立即預覽歌譜</div>
-      </section>
     </main>
 
     <footer class="site-footer">
-      <div>個人義務開發・純屬非營利敬拜服事使用</div>
-      <div>樂譜版權歸原創作人及製譜團隊所有，如有疑慮請告知移除</div>
+      <div>本站僅提供公開連結索引，版權歸原網站及創作者所有・移除聯繫：<a href="mailto:wishmusicstudio@gmail.com" style="color:inherit;text-decoration:underline;">wishmusicstudio@gmail.com</a></div>
     </footer>
   </div>
 
-  <!-- Mobile Full-screen Sheet Viewer -->
-  <div id="mobileModal" class="mobile-modal" role="dialog" aria-modal="true">
-    <div class="mm-header">
-      <div onclick="closeMobileModal(); resetHome();" style="font-size:19px;font-weight:700;color:#fff;letter-spacing:-0.5px;cursor:pointer;flex-shrink:0;" title="回到 IseeU 首頁">Isee<span style="color:var(--gold);">U</span></div>
-      <div id="mmTitle" class="mm-title">歌譜預覽</div>
-      <button type="button" class="btn btn-outline" style="padding:6px 12px;font-size:13px;flex-shrink:0;" onclick="closeMobileModal()">← 返回</button>
+  <div id="sheetViewer" class="sheet-viewer">
+    <div class="sv-header">
+      <div class="sv-title-box">
+        <div id="svTitle" class="sv-title">歌譜載入中…</div>
+        <div id="svSub" class="sv-sub">💡 長按圖片即可下載歌譜 · 💻 電腦版點擊右鍵選另存圖片</div>
+      </div>
+      <a href="/" class="btn btn-outline" style="padding:7px 12px;font-size:13px;" onclick="if (window.opener) { window.close(); return false; }">關閉分頁</a>
     </div>
-    <div id="mmBody" class="mm-body"></div>
-    <div id="mmFooter" class="mm-footer"></div>
+    <div id="svBody" class="sv-body"></div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -684,14 +942,41 @@
     const activeFilterBar = document.getElementById("activeFilterBar");
     const resultsMeta = document.getElementById("resultsMeta");
     const resultsList = document.getElementById("resultsList");
-    const previewPane = document.getElementById("previewPane");
-    const mobileModal = document.getElementById("mobileModal");
-    const mmTitle = document.getElementById("mmTitle");
-    const mmBody = document.getElementById("mmBody");
-    const mmFooter = document.getElementById("mmFooter");
+    const suggestDropdown = document.getElementById("suggestDropdown");
+    const cwyHomeBannerWrap = document.getElementById("cwyHomeBannerWrap");
+    const cwyResultsBannerWrap = document.getElementById("cwyResultsBannerWrap");
     const toastEl = document.getElementById("toast");
     const globalLoader = document.getElementById("globalLoader");
     const globalLoaderText = document.getElementById("globalLoaderText");
+
+    // 🎹 CWY 公司／司琴課程導流廣告設定（可隨時更改標題、副標與連結）
+    const CWY_AD_CONFIG = {
+      badge: "司琴教學推薦",
+      title: "想學司琴找 CWY",
+      subtitle: "教會敬拜伴奏 · 和弦進行 · 即興過門實戰",
+      ctaText: "了解課程 ↗",
+      url: "https://www.cwyworship.com",
+    };
+
+    function buildCwyBannerHtml(extraClass = "") {
+      return `
+        <a class="cwy-banner ${extraClass}" href="${escapeHtml(CWY_AD_CONFIG.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="cwy-banner-left">
+            <span class="cwy-badge">${escapeHtml(CWY_AD_CONFIG.badge)}</span>
+            <div class="cwy-text">
+              <div class="cwy-title">${escapeHtml(CWY_AD_CONFIG.title)}</div>
+              <div class="cwy-sub">${escapeHtml(CWY_AD_CONFIG.subtitle)}</div>
+            </div>
+          </div>
+          <span class="cwy-cta">${escapeHtml(CWY_AD_CONFIG.ctaText)}</span>
+        </a>
+      `;
+    }
+
+    function renderCwyBanners() {
+      if (cwyHomeBannerWrap) cwyHomeBannerWrap.innerHTML = buildCwyBannerHtml("cwy-banner-home");
+      if (cwyResultsBannerWrap) cwyResultsBannerWrap.innerHTML = buildCwyBannerHtml("");
+    }
     let _loaderShownAt = 0;
     let _loaderHideTimer = null;
 
@@ -805,8 +1090,8 @@
       resultsList.innerHTML = "";
       renderShortcuts();
       renderActiveFilter();
-      if (!fromHistory && (location.hash === "#results" || location.hash === "#sheet")) {
-        history.replaceState(null, "", location.pathname + location.search);
+      if (!fromHistory && (location.search || location.hash === "#results")) {
+        history.replaceState(null, "", location.pathname);
       }
       searchInput.focus();
     }
@@ -830,7 +1115,8 @@
         if (group) params.set("group", group);
         try {
           const res = await fetch(`/api/scores/search?${params.toString()}`, { signal });
-          if (res.ok) return await res.json();
+          const ct = res.headers.get("content-type") || "";
+          if (res.ok && ct.includes("application/json")) return await res.json();
           useDirectSupabase = true;
         } catch (e) {
           if (e && e.name === "AbortError") throw e;
@@ -869,6 +1155,9 @@
         tile.onclick = () => {
           activeGroup = grp.name;
           renderActiveFilter();
+          if (window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+            window.IseeUStaticEngine.trackEvent("group_click", { group_name: grp.name });
+          }
           runSearch();
         };
         shortcutsGrid.appendChild(tile);
@@ -924,20 +1213,151 @@
       resultsMeta.textContent = `找到 ${totalMatched} 份歌譜${totalMatched > currentItems.length ? `（已顯示 ${currentItems.length} 筆）` : ""}`;
     }
 
+    function getTargetUrl(item) {
+      if (item.source_url && /^https?:\/\//i.test(item.source_url)) {
+        return item.source_url;
+      }
+      const urls = item.file_urls || [];
+      if (urls.length > 1) {
+        const u = new URL(location.href);
+        u.hash = "";
+        u.search = "";
+        u.searchParams.set("sheet", String(item.id));
+        return u.toString();
+      }
+      return urls[0] || "";
+    }
+
+    function getSourceHost(url) {
+      if (!url) return "";
+      try {
+        return new URL(url).hostname.replace(/^www\./i, "");
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function buildShareUrl(item) {
+      const u = new URL(location.href);
+      u.hash = "";
+      u.search = "";
+      u.searchParams.set("q", item.title || "");
+      return u.toString();
+    }
+
+    async function shareSong(item) {
+      const shareUrl = buildShareUrl(item);
+      const shareTitle = `${item.title}${item.key_signature ? `（${item.key_signature}）` : ""} — IseeU 教會司琴找譜`;
+      const shareText = `我在 IseeU 找到「${item.title}」的歌譜，點連結直接看譜：`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: shareTitle,
+            text: shareText,
+            url: shareUrl,
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const tmp = document.createElement("input");
+          tmp.value = shareUrl;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand("copy");
+          tmp.remove();
+        }
+        showToast(`已複製「${item.title}」分享連結，可貼到 LINE 群組！`);
+      } catch (e) {
+        showToast("無法自動複製，請複製網址列分享");
+      }
+    }
+
     function createScoreCard(item) {
       const card = document.createElement("div");
-      card.className = "result-card" + (selectedItem && selectedItem.id === item.id ? " selected" : "");
+      card.className = "result-card";
+      const hasSourceUrl = Boolean(item.source_url && /^https?:\/\//i.test(item.source_url));
+      const fileUrls = item.file_urls || [];
+      const targetUrl = getTargetUrl(item);
+      const host = getSourceHost(hasSourceUrl ? item.source_url : (fileUrls[0] || ""));
+
       const badges = [];
       if (item.group_name) badges.push(`<span class="badge badge-team">${escapeHtml(item.group_name)}</span>`);
       if (item.key_signature) badges.push(`<span class="badge badge-key">${escapeHtml(item.key_signature)}</span>`);
+      if (item.score_type) badges.push(`<span class="badge badge-book">${escapeHtml(item.score_type)}</span>`);
       if (item.songbook) badges.push(`<span class="badge badge-book">${escapeHtml(item.songbook)}</span>`);
+      if (!hasSourceUrl && fileUrls.length > 1) badges.push(`<span class="badge badge-key">共 ${fileUrls.length} 頁</span>`);
       if (item.file_type === "pdf") badges.push(`<span class="badge badge-pdf">PDF</span>`);
 
+      const openBtnHtml = targetUrl
+        ? `<a class="rc-action-btn rc-action-primary" href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer">開譜 ↗</a>`
+        : `<span class="rc-action-btn" style="opacity:0.5;cursor:not-allowed;">尚無來源網址</span>`;
+
       card.innerHTML = `
-        <div class="rc-title">${escapeHtml(item.title)}</div>
-        <div class="rc-badges">${badges.join("")}</div>
+        <div class="rc-top">
+          <div>
+            <div class="rc-title">${escapeHtml(item.title)}</div>
+            <div class="rc-badges">${badges.join("")}</div>
+          </div>
+          ${host ? `<div class="rc-source-host">${escapeHtml(host)}</div>` : ""}
+        </div>
+        <div class="rc-actions">
+          ${openBtnHtml}
+          <button type="button" class="rc-action-btn share-btn">分享歌譜連結</button>
+        </div>
+        <div class="rc-tip">
+          <div>💡 開譜後，長按圖片即可下載歌譜</div>
+          <div>💻 電腦版點擊右鍵選另存圖片</div>
+        </div>
       `;
-      card.onclick = () => selectScore(item);
+
+      const shareBtnEl = card.querySelector(".share-btn");
+      shareBtnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+          window.IseeUStaticEngine.trackEvent("share", {
+            song_title: item.title,
+            group_name: item.group_name || "",
+          });
+        }
+        shareSong(item);
+      });
+
+      card.querySelectorAll("a.rc-action-primary").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+            window.IseeUStaticEngine.trackEvent("view_sheet", {
+              song_title: item.title,
+              group_name: item.group_name || "",
+              query: searchInput.value.trim(),
+            });
+          }
+        });
+      });
+
+      card.addEventListener("click", () => {
+        if (targetUrl) {
+          if (window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+            window.IseeUStaticEngine.trackEvent("view_sheet", {
+              song_title: item.title,
+              group_name: item.group_name || "",
+              query: searchInput.value.trim(),
+            });
+          }
+          window.open(targetUrl, "_blank", "noopener,noreferrer");
+        } else {
+          showToast("此歌譜尚無來源網址");
+        }
+      });
+
       return card;
     }
 
@@ -1027,9 +1447,17 @@
 
       resultsMeta.textContent = "正在讀取資料庫…";
       resultsList.innerHTML = `<div class="loading-box"><div class="spinner"></div><div>正在讀取雲端歌譜資料庫，請稍候…</div></div>`;
-      previewPane.innerHTML = `<div class="empty-preview"><div class="spinner" style="margin:0 auto 12px;"></div>正在載入歌譜…</div>`;
       searchBtn.disabled = true;
       searchBtn.style.opacity = "0.7";
+
+      const urlParams = new URLSearchParams(location.search);
+      if (q) urlParams.set("q", q);
+      else urlParams.delete("q");
+      if (activeGroup) urlParams.set("group", activeGroup);
+      else urlParams.delete("group");
+      const newSearchStr = urlParams.toString();
+      const targetUrl = location.pathname + (newSearchStr ? `?${newSearchStr}` : "") + "#results";
+      history.replaceState({ view: "results" }, "", targetUrl);
 
       const slowTimer = setTimeout(() => {
         showToast("正在讀取雲端譜庫，請稍候…");
@@ -1065,231 +1493,17 @@
       resultsList.innerHTML = "";
       if (!currentItems.length) {
         resultsList.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--muted);background:var(--surface);border-radius:14px;">找不到符合「${escapeHtml(searchInput.value)}」的歌譜，試試看簡短關鍵字或清除團體篩選。</div>`;
-        previewPane.innerHTML = `<div class="empty-preview">沒有可預覽的歌譜</div>`;
         return;
       }
 
-      currentItems.forEach((item, idx) => {
+      currentItems.forEach((item) => {
         resultsList.appendChild(createScoreCard(item));
-        if (idx === 0 && !isCompactLayout()) {
-          selectScore(item, false);
-        }
       });
       attachLoadMoreSentinel();
     }
 
-    function selectScore(item, openModalOnMobile = true) {
-      selectedItem = item;
-      document.querySelectorAll(".result-card").forEach((el, i) => {
-        el.classList.toggle("selected", currentItems[i] && currentItems[i].id === item.id);
-      });
-
-      if (isCompactLayout() && openModalOnMobile) {
-        openMobileModal(item);
-      } else {
-        renderDesktopPreview(item);
-      }
-    }
-
-    function buildSafeFilename(item, idx = 0) {
-      const suffix = (item.file_urls || []).length > 1 ? `_p${idx + 1}` : "";
-      const keyPart = item.key_signature ? `_${item.key_signature}` : "";
-      return `${item.title}${keyPart}${suffix}`;
-    }
-
-    function downloadScore(item) {
-      const urls = item.file_urls || [];
-      if (!urls.length) {
-        showToast("此歌譜尚無檔案連結");
-        return;
-      }
-      urls.forEach((u, idx) => {
-        const a = document.createElement("a");
-        a.href = proxyUrl(u, true, buildSafeFilename(item, idx));
-        a.download = buildSafeFilename(item, idx);
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      });
-      showToast(`開始下載「${item.title}」`);
-    }
-
-    async function shareToLine(item) {
-      const urls = item.file_urls || [];
-      if (!urls.length) {
-        showToast("此歌譜尚無檔案連結");
-        return;
-      }
-      showToast("正在準備歌譜檔案…");
-      try {
-        const files = [];
-        for (let i = 0; i < Math.min(urls.length, 4); i++) {
-          const resp = await fetch(proxyUrl(urls[i], false, buildSafeFilename(item, i)));
-          if (!resp.ok) throw new Error("fetch failed");
-          const blob = await resp.blob();
-          const ext = blob.type.includes("pdf") ? "pdf" : (blob.type.includes("jpeg") ? "jpg" : "png");
-          files.push(new File([blob], `${buildSafeFilename(item, i)}.${ext}`, { type: blob.type || "image/png" }));
-        }
-
-        if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
-          await navigator.share({
-            title: item.title,
-            text: `IseeU 分享歌譜：${item.title}${item.key_signature ? `（${item.key_signature}）` : ""}`,
-            files,
-          });
-          showToast("已開啟分享選單");
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
-      }
-
-      if (typeof navigator.share === "function") {
-        try {
-          await navigator.share({
-            title: item.title,
-            text: `IseeU 歌譜：${item.title}`,
-            url: urls[0],
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-      downloadScore(item);
-      showToast("此瀏覽器不支援直接傳檔到 LINE，已改為下載歌譜");
-    }
-
-    async function saveToPhotos(item) {
-      const urls = item.file_urls || [];
-      if (!urls.length) return;
-      try {
-        const files = [];
-        for (let i = 0; i < Math.min(urls.length, 4); i++) {
-          const resp = await fetch(proxyUrl(urls[i], false, buildSafeFilename(item, i)));
-          if (!resp.ok) throw new Error("fetch failed");
-          const blob = await resp.blob();
-          const ext = blob.type.includes("pdf") ? "pdf" : (blob.type.includes("jpeg") ? "jpg" : "png");
-          files.push(new File([blob], `${buildSafeFilename(item, i)}.${ext}`, { type: blob.type || "image/png" }));
-        }
-        if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
-          await navigator.share({
-            title: item.title,
-            files,
-          });
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
-      }
-      downloadScore(item);
-    }
-
-    function renderSheetMedia(container, item, isMobile = false) {
-      const urls = item.file_urls || [];
-      container.innerHTML = "";
-      if (!urls.length) {
-        container.innerHTML = `<div class="empty-preview">尚無歌譜圖片或 PDF</div>`;
-        return;
-      }
-
-      const loader = document.createElement("div");
-      loader.className = "loading-box";
-      loader.style.cssText = "margin:24px auto;max-width:300px;width:100%;";
-      loader.innerHTML = `<div class="spinner"></div><div>歌譜搜尋中…</div>`;
-      container.appendChild(loader);
-      showGlobalLoader("歌譜搜尋中…");
-
-      let remaining = urls.length;
-      const onDone = () => {
-        remaining -= 1;
-        if (loader.parentNode) loader.remove();
-        if (remaining <= 0) {
-          hideGlobalLoader();
-        }
-      };
-
-      const isPdf = item.file_type === "pdf" || urls[0].toLowerCase().endsWith(".pdf");
-      urls.forEach((u, idx) => {
-        if (isPdf) {
-          const frame = document.createElement("iframe");
-          frame.className = "sheet-pdf";
-          if (isMobile) frame.style.height = "75vh";
-          frame.src = proxyUrl(u, false, item.title);
-          frame.onload = onDone;
-          frame.onerror = onDone;
-          container.appendChild(frame);
-        } else {
-          const img = document.createElement("img");
-          if (!isMobile) img.className = "sheet-img";
-          img.alt = item.title;
-          img.src = proxyUrl(u, false, buildSafeFilename(item, idx));
-          img.onload = onDone;
-          img.onerror = onDone;
-          container.appendChild(img);
-        }
-      });
-    }
-
-    function renderDesktopPreview(item) {
-      const metaParts = [item.group_name, item.songbook, item.key_signature].filter(Boolean).join(" · ");
-
-      previewPane.innerHTML = `
-        <div class="preview-header">
-          <div class="preview-title-box">
-            <h2>${escapeHtml(item.title)}</h2>
-            <div class="sub">${escapeHtml(metaParts)}</div>
-          </div>
-          <div class="preview-actions">
-            <button type="button" class="btn btn-primary desktop-only-dl" id="desktopDlBtn">下載歌譜</button>
-            <button type="button" class="btn btn-line mobile-only-share" id="desktopLineBtn">分享 / 下載</button>
-          </div>
-        </div>
-        <div class="preview-body" id="desktopPreviewBody"></div>
-      `;
-
-      renderSheetMedia(document.getElementById("desktopPreviewBody"), item, false);
-
-      const dlBtn = document.getElementById("desktopDlBtn");
-      if (dlBtn) dlBtn.onclick = () => downloadScore(item);
-      const lineBtn = document.getElementById("desktopLineBtn");
-      if (lineBtn) lineBtn.onclick = () => shareToLine(item);
-    }
-
-    let _modalClosedAt = 0;
-
-    function openMobileModal(item) {
-      mmTitle.textContent = item.title + (item.key_signature ? `（${item.key_signature}）` : "");
-      renderSheetMedia(mmBody, item, true);
-
-      mmFooter.innerHTML = `
-        <button type="button" class="btn btn-primary" style="flex:1;min-height:46px;font-size:15px;" id="mmShareDlBtn">分享 / 下載</button>
-      `;
-      document.getElementById("mmShareDlBtn").onclick = () => shareToLine(item);
-
-      mobileModal.classList.add("open");
-      document.body.style.overflow = "hidden";
-      if (location.hash !== "#sheet") {
-        history.pushState({ view: "sheet" }, "", "#sheet");
-      }
-    }
-
-    function closeMobileModal(fromHistory = false) {
-      if (!mobileModal.classList.contains("open")) return;
-      _modalClosedAt = Date.now();
-      mobileModal.classList.remove("open");
-      document.body.style.overflow = "";
-      if (!fromHistory && location.hash === "#sheet") {
-        history.replaceState({ view: "results" }, "", "#results");
-      }
-    }
-
     function handleHistoryNav() {
       const h = location.hash;
-      if (h !== "#sheet" && mobileModal.classList.contains("open")) {
-        closeMobileModal(true);
-        return;
-      }
       if (!h && appShell.classList.contains("has-results")) {
         resetHome(true);
       }
@@ -1298,26 +1512,204 @@
     window.addEventListener("popstate", handleHistoryNav);
     window.addEventListener("hashchange", handleHistoryNav);
 
-    searchInput.addEventListener("input", () => {
-      clearBtn.classList.toggle("visible", searchInput.value.length > 0);
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(runSearch, 220);
+    let suggestTimer = null;
+    let suggestReqSeq = 0;
+
+    function hideSuggestions() {
+      if (suggestDropdown) {
+        suggestDropdown.classList.remove("open");
+        suggestDropdown.innerHTML = "";
+      }
+    }
+
+    async function updateSuggestions(q) {
+      const trimmed = (q || "").trim();
+      if (!trimmed) {
+        hideSuggestions();
+        return;
+      }
+      const seq = ++suggestReqSeq;
+      try {
+        const data = await apiSearchScores({ q: trimmed, group: "", limit: 25, offset: 0 });
+        if (seq !== suggestReqSeq) return;
+        const items = data.items || [];
+        if (!items.length || document.activeElement !== searchInput) {
+          hideSuggestions();
+          return;
+        }
+        const seenTitles = new Set();
+        const picked = [];
+        for (const it of items) {
+          const t = (it.title || "").trim();
+          if (!t || seenTitles.has(t)) continue;
+          seenTitles.add(t);
+          picked.push(it);
+          if (picked.length >= 12) break;
+        }
+        if (!picked.length) {
+          hideSuggestions();
+          return;
+        }
+        suggestDropdown.innerHTML = "";
+        picked.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "suggest-item";
+          row.setAttribute("role", "option");
+          const metaText = [item.group_name, item.key_signature].filter(Boolean).join(" · ");
+          row.innerHTML = `
+            <div class="suggest-left">
+              <span class="suggest-icon">🎵</span>
+              <span class="suggest-title">${escapeHtml(item.title)}</span>
+            </div>
+            ${metaText ? `<span class="suggest-meta">${escapeHtml(metaText)}</span>` : ""}
+          `;
+          row.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            searchInput.value = item.title;
+            clearBtn.classList.add("visible");
+            activeGroup = "";
+            renderActiveFilter();
+            hideSuggestions();
+            clearTimeout(suggestTimer);
+            runSearch();
+          });
+          suggestDropdown.appendChild(row);
+        });
+        suggestDropdown.classList.add("open");
+      } catch (e) {
+        hideSuggestions();
+      }
+    }
+
+    searchInput.addEventListener("focus", () => {
+      if (activeGroup) {
+        activeGroup = "";
+        renderActiveFilter();
+      }
+      if (searchInput.value.trim()) {
+        updateSuggestions(searchInput.value);
+      }
     });
+    searchInput.addEventListener("input", () => {
+      if (activeGroup) {
+        activeGroup = "";
+        renderActiveFilter();
+      }
+      clearBtn.classList.toggle("visible", searchInput.value.length > 0);
+      clearTimeout(suggestTimer);
+      suggestTimer = setTimeout(() => updateSuggestions(searchInput.value), 100);
+    });
+    let _lastLoggedQuery = "";
+    function trackSearchIfNeeded(q) {
+      const cleaned = (q || "").trim();
+      if (!cleaned || cleaned === _lastLoggedQuery) return;
+      _lastLoggedQuery = cleaned;
+      if (window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+        window.IseeUStaticEngine.trackEvent("search", {
+          query: cleaned,
+          group_name: activeGroup || "",
+        });
+      }
+    }
+
     searchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
+        hideSuggestions();
+        clearTimeout(suggestTimer);
         clearTimeout(searchTimer);
+        if (activeGroup) {
+          activeGroup = "";
+          renderActiveFilter();
+        }
+        trackSearchIfNeeded(searchInput.value);
         runSearch();
+      } else if (e.key === "Escape") {
+        hideSuggestions();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        hideSuggestions();
       }
     });
     clearBtn.addEventListener("click", () => {
       searchInput.value = "";
       clearBtn.classList.remove("visible");
+      hideSuggestions();
       searchInput.focus();
     });
-    searchBtn.addEventListener("click", runSearch);
+    searchBtn.addEventListener("click", () => {
+      hideSuggestions();
+      if (activeGroup && searchInput.value.trim()) {
+        activeGroup = "";
+        renderActiveFilter();
+      }
+      trackSearchIfNeeded(searchInput.value);
+      runSearch();
+    });
 
+    renderCwyBanners();
     renderShortcuts();
     loadStats();
+
+    try {
+      if (!sessionStorage.getItem("iseeu_pv_sent") && window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+        sessionStorage.setItem("iseeu_pv_sent", "1");
+        window.IseeUStaticEngine.trackEvent("page_view");
+      }
+    } catch (e) {}
+
+    // Auto-run search or open multi-page sheet viewer when arriving from query params
+    (async function initFromQuery() {
+      const params = new URLSearchParams(location.search);
+      const sheetId = (params.get("sheet") || "").trim();
+      if (sheetId) {
+        const sheetViewer = document.getElementById("sheetViewer");
+        const svTitle = document.getElementById("svTitle");
+        const svSub = document.getElementById("svSub");
+        const svBody = document.getElementById("svBody");
+        appShell.style.display = "none";
+        sheetViewer.classList.add("active");
+        svBody.innerHTML = `<div class="loading-box"><div class="spinner"></div><div>正在載入多頁歌譜…</div></div>`;
+        try {
+          const rows = await window.IseeUStaticEngine.loadAllRows();
+          const found = rows.find((r) => String(r.id) === sheetId);
+          if (!found || !(found.file_urls || []).length) {
+            svTitle.textContent = "找不到此歌譜";
+            svBody.innerHTML = `<div class="empty-preview">找不到對應的歌譜資料</div>`;
+            return;
+          }
+          document.title = `${found.title} — IseeU 教會司琴找譜`;
+          svTitle.textContent = `${found.title}${found.key_signature ? `（${found.key_signature}）` : ""}`;
+          const meta = [found.group_name, found.songbook, `共 ${found.file_urls.length} 頁`].filter(Boolean).join(" · ");
+          svSub.textContent = `${meta} · 💡 長按圖片可下載 / 💻 右鍵另存圖片`;
+          svBody.innerHTML = "";
+          found.file_urls.forEach((u, idx) => {
+            const img = document.createElement("img");
+            img.alt = `${found.title} 第 ${idx + 1} 頁`;
+            img.src = u;
+            svBody.appendChild(img);
+          });
+        } catch (e) {
+          svTitle.textContent = "載入失敗";
+          svBody.innerHTML = `<div class="empty-preview">載入歌譜失敗，請重新整理重試</div>`;
+        }
+        return;
+      }
+
+      const qParam = (params.get("q") || "").trim();
+      const gParam = (params.get("group") || "").trim();
+      if (qParam) {
+        searchInput.value = qParam;
+        clearBtn.classList.add("visible");
+      }
+      if (gParam) {
+        activeGroup = gParam;
+      }
+      if (qParam || gParam) {
+        runSearch();
+      }
+    })();
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});

@@ -204,7 +204,10 @@
         };
       });
       return _cachedRows;
-    })();
+    })().catch(err => {
+      _rowsPromise = null;
+      throw err;
+    });
     return _rowsPromise;
   }
 
@@ -261,5 +264,70 @@
     };
   }
 
-  global.IseeUStaticEngine = { loadAllRows, getStats, searchScores };
+  function getVisitorId() {
+    try {
+      let vid = localStorage.getItem("iseeu_vid");
+      if (!vid) {
+        vid = (crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+        localStorage.setItem("iseeu_vid", vid);
+      }
+      return vid;
+    } catch (e) {
+      return "anon_" + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
+  function detectDevice() {
+    const w = window.innerWidth || 0;
+    const ua = (navigator.userAgent || "").toLowerCase();
+    if (/ipad|tablet/.test(ua) || (w >= 768 && w <= 1180 && "ontouchend" in document)) {
+      return "tablet";
+    }
+    if (w <= 767 || /iphone|android.*mobile|mobile/.test(ua)) {
+      return "mobile";
+    }
+    return "desktop";
+  }
+
+  function trackEvent(eventType, details = {}) {
+    try {
+      const payload = {
+        visitor_id: getVisitorId(),
+        event_type: String(eventType || "unknown"),
+        query: String(details.query || "").slice(0, 120),
+        group_name: String(details.group_name || "").slice(0, 80),
+        song_title: String(details.song_title || "").slice(0, 160),
+        device: detectDevice(),
+      };
+      fetch(`${SB_URL}/rest/v1/usage_events`, {
+        method: "POST",
+        headers: {
+          apikey: SB_ANON,
+          Authorization: `Bearer ${SB_ANON}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  async function getAnalytics(daysBack = 30) {
+    const res = await fetch(`${SB_URL}/rest/v1/rpc/get_usage_analytics`, {
+      method: "POST",
+      headers: {
+        apikey: SB_ANON,
+        Authorization: `Bearer ${SB_ANON}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ days_back: daysBack }),
+    });
+    if (!res.ok) throw new Error(`Analytics HTTP ${res.status}`);
+    return res.json();
+  }
+
+  global.IseeUStaticEngine = { loadAllRows, getStats, searchScores, trackEvent, getAnalytics };
 })(window);
