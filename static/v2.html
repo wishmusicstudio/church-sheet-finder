@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F1418" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+  <title>IseeU — 教會司琴找譜</title>
+  <script src="/sb-search.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#8ED5FF',
+            'on-primary': '#00354A',
+            'primary-container': '#38BDF8',
+            'on-primary-container': '#004965',
+            secondary: '#FFB95F',
+            'on-secondary': '#472A00',
+            tertiary: '#56E5A9',
+            'on-tertiary': '#003824',
+            surface: '#0F1418',
+            'surface-container-lowest': '#0A0F12',
+            'surface-container-low': '#171C20',
+            'surface-container': '#1B2024',
+            'surface-container-high': '#252B2E',
+            'surface-container-highest': '#303539',
+            'on-surface': '#DEE3E8',
+            'on-surface-variant': '#BDC8D1',
+            outline: '#87929A',
+            'outline-variant': '#3E484F',
+          },
+          fontFamily: {
+            headline: ['"Wix Madefor Display"', '"Noto Sans TC"', 'sans-serif'],
+            sans: ['"Instrument Sans"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"Red Hat Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Remove native Safari/Chrome search cancel button to prevent double X */
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-primary/20 selection:text-primary">
+  <!-- Main App Shell -->
+  <div id="appShell" class="min-h-screen flex flex-col">
+    <!-- Top Utility Bar -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <button type="button" id="brandBtn" class="flex items-center gap-2.5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+          <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 group-hover:bg-primary-container transition-colors">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">queue_music</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="font-headline text-[18px] font-bold tracking-tight text-on-surface">Isee<span class="text-secondary">U</span></span>
+            <span class="text-[12px] font-medium text-on-surface-variant">教會司琴找譜</span>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button type="button" id="copyrightBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+            <span class="hidden sm:inline">版權與使用說明</span>
+            <span class="sm:hidden">說明</span>
+          </button>
+          <button type="button" id="headerWishBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-secondary border border-outline-variant text-[12px] font-medium hover:bg-surface-container-high transition-colors">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">mail</span>
+            <span>許願箱</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky Search Bar (always visible, compact on mobile) -->
+      <div class="bg-surface-container-low border-t border-outline-variant/60">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+          <!-- Hero Headline (visible only on home before search) -->
+          <div id="heroIntro" class="text-center pt-4 sm:pt-8 pb-2 flex flex-col gap-1.5">
+            <h1 class="font-headline text-[28px] sm:text-[36px] font-bold tracking-tight text-on-surface">Isee<span class="text-secondary">U</span> 教會司琴找譜</h1>
+            <p id="statsSubtitle" class="text-[13px] sm:text-[14px] text-on-surface-variant tabular-nums">收錄 17 個敬拜團體 · 舞台低眩光歌譜庫</p>
+          </div>
+
+          <!-- Search Input + Autocomplete -->
+          <div class="relative w-full max-w-2xl mx-auto search-wrap">
+            <form id="searchForm" role="search" class="w-full flex items-center gap-1.5 sm:gap-2 rounded-full bg-surface-container border border-outline-variant pl-3.5 sm:pl-5 pr-1.5 py-1.5 focus-within:border-primary transition-colors shadow-sm">
+              <span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0" aria-hidden="true">search</span>
+              <input
+                id="searchInput"
+                type="search"
+                autocomplete="off"
+                enterkeyhint="search"
+                aria-label="搜尋歌名、團體、調性"
+                placeholder="搜尋歌名、團體、調性（繁簡皆可）"
+                class="w-full min-w-0 bg-transparent border-none text-[15px] text-on-surface placeholder:text-outline focus:ring-0 py-1"
+              />
+              <button type="button" id="clearBtn" hidden aria-label="清除搜尋" class="w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center justify-center shrink-0 transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+              </button>
+              <button type="submit" id="searchBtn" class="shrink-0 px-4 sm:px-5 py-1.5 rounded-full bg-primary text-on-primary text-[13px] sm:text-[14px] font-semibold hover:bg-primary-container transition-colors">
+                找譜
+              </button>
+            </form>
+
+            <!-- Live Autocomplete Dropdown -->
+            <div id="suggestDropdown" hidden role="listbox" class="absolute left-0 right-0 top-full mt-2 bg-surface-container-high border border-outline-variant rounded-2xl shadow-2xl overflow-hidden z-40 max-h-[60vh] overflow-y-auto divide-y divide-outline-variant/50"></div>
+          </div>
+
+          <!-- Horizontal Scrollable Filter Strip (Mobile M1) / Centered Wrap (Desktop Option B) -->
+          <div class="w-full flex flex-col gap-2 pt-0.5">
+            <!-- Worship Group Pills -->
+            <div id="groupPills" class="flex items-center md:justify-center md:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+            <!-- Key & Format Filter Chips -->
+            <div class="flex items-center md:justify-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <span class="text-[11px] font-medium text-outline shrink-0 mr-0.5">調性</span>
+              <div id="keyChips" class="flex items-center gap-1 shrink-0"></div>
+              <span class="text-outline-variant mx-1 shrink-0">|</span>
+              <span class="text-[11px] font-medium text-outline shrink-0 mr-0.5">格式</span>
+              <div id="formatChips" class="flex items-center gap-1 shrink-0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col gap-3 pb-24">
+      <!-- Home Quick Prompt (before search) -->
+      <section id="homeWelcome" class="py-6 text-center flex flex-col items-center gap-3">
+        <p class="text-[13px] text-on-surface-variant max-w-md">
+          輸入歌名、敬拜團體或調性立即找譜，也可直接點上方團體分類瀏覽曲庫。
+        </p>
+      </section>
+
+      <!-- Results Header -->
+      <div id="resultsHeader" hidden class="flex flex-wrap items-center justify-between gap-2">
+        <p id="resultsMeta" class="text-[13px] sm:text-[14px] font-medium text-on-surface tabular-nums"></p>
+        <p class="hidden sm:flex items-center gap-1.5 text-[12px] text-on-surface-variant">
+          <span class="material-symbols-outlined text-[15px] text-secondary" aria-hidden="true">tips_and_updates</span>
+          <span>點選調性標籤即可直接切換並開譜，長按圖片即可下載</span>
+        </p>
+      </div>
+
+      <!-- Results List -->
+      <div id="resultsList" class="flex flex-col gap-2.5"></div>
+    </main>
+
+    <!-- Floating Wish Box Pill (M1) -->
+    <aside aria-label="許願箱入口" class="fixed bottom-4 right-4 z-30" style="padding-bottom: env(safe-area-inset-bottom);">
+      <button type="button" id="floatingWishBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-surface-container-high/95 backdrop-blur-md text-secondary border border-secondary/50 shadow-lg text-[12px] sm:text-[13px] font-medium hover:bg-surface-container-highest transition-colors">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">mail</span>
+        <span>許願箱 · 找不到歌？</span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- Multi-Page Sheet Viewer (?sheet=<uuid>) -->
+  <div id="sheetViewer" hidden class="min-h-screen flex flex-col bg-surface-container-lowest">
+    <header class="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 id="svTitle" class="text-[15px] sm:text-[17px] font-semibold text-on-surface truncate">載入中…</h1>
+        <p id="svSub" class="text-[11px] sm:text-[12px] text-on-surface-variant truncate">💡 長按圖片可下載 · 💻 右鍵另存圖片</p>
+      </div>
+      <a href="/v2.html" class="shrink-0 px-3.5 py-1.5 rounded-full bg-surface-container-high text-on-surface border border-outline-variant text-[12px] font-medium hover:bg-surface-container-highest transition-colors">
+        關閉分頁
+      </a>
+    </header>
+    <main id="svBody" class="flex-1 max-w-4xl w-full mx-auto px-2 sm:px-6 py-4 flex flex-col items-center gap-3"></main>
+  </div>
+
+  <!-- Wish Box Modal -->
+  <div id="wishModal" hidden class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-surface-container-low border border-outline-variant rounded-t-2xl sm:rounded-2xl p-5 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">mail</span>
+          <h2 class="text-[16px] font-semibold text-on-surface">同工許願箱</h2>
+        </div>
+        <button type="button" id="closeWishModal" aria-label="關閉許願箱" class="w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p class="text-[13px] text-on-surface-variant">找不到想要的歌譜，或希望增加什麼功能？歡迎留言給我們！</p>
+      <div class="flex gap-2">
+        <input id="modalWishInput" type="text" maxlength="200" placeholder="想找哪首歌，或希望增加什麼功能？" class="flex-1 min-w-0 bg-surface-container border border-outline-variant rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface placeholder:text-outline focus:border-primary focus:ring-0" />
+        <button type="button" id="modalWishSubmit" class="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container transition-colors">送出</button>
+      </div>
+      <p id="modalWishMsg" class="text-[12px] text-on-surface-variant">收到後會列入補譜與更新參考</p>
+    </div>
+  </div>
+
+  <!-- Copyright Modal -->
+  <div id="copyrightModal" hidden class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface-container-low border border-outline-variant rounded-2xl p-5 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[16px] font-semibold text-on-surface">版權與使用說明</h2>
+        <button type="button" id="closeCopyrightModal" aria-label="關閉說明" class="w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <ul class="text-[13px] text-on-surface-variant space-y-2 list-disc pl-5">
+        <li>本工具僅供教會司琴、敬拜團同工聚會備譜與內部學習使用，嚴禁任何商業用途。</li>
+        <li>站內索引之歌譜版權皆歸原作者、敬拜事工或原出版單位所有。</li>
+        <li>若有任何版權疑慮或下架需求，請來信聯繫 <a href="mailto:wishmusicstudio@gmail.com" class="text-primary underline">wishmusicstudio@gmail.com</a>，我們將立即處理。</li>
+      </ul>
+      <div class="flex justify-end pt-1">
+        <button type="button" id="okCopyrightBtn" class="px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" hidden class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-surface-container-highest text-on-surface border border-outline-variant px-4 py-2.5 rounded-full shadow-xl text-[13px] font-medium max-w-[90vw] text-center"></div>
+
+  <script>
+    const appShell = document.getElementById("appShell");
+    const heroIntro = document.getElementById("heroIntro");
+    const homeWelcome = document.getElementById("homeWelcome");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const searchBtn = document.getElementById("searchBtn");
+    const suggestDropdown = document.getElementById("suggestDropdown");
+    const groupPillsEl = document.getElementById("groupPills");
+    const keyChipsEl = document.getElementById("keyChips");
+    const formatChipsEl = document.getElementById("formatChips");
+    const resultsHeader = document.getElementById("resultsHeader");
+    const resultsMeta = document.getElementById("resultsMeta");
+    const resultsList = document.getElementById("resultsList");
+    const toastEl = document.getElementById("toast");
+
+    const KEY_FILTERS = ["全部調性", "C", "D", "E", "G", "A", "級數"];
+    const FORMAT_FILTERS = ["全部格式", "和弦簡譜", "合唱譜", "圖片譜"];
+
+    let statsData = { total_scores: 6109, groups: [] };
+    let activeGroup = "";
+    let activeKey = "全部調性";
+    let activeFormat = "全部格式";
+    let showAllGroups = false;
+    let currentItems = [];
+    let totalMatched = 0;
+    let hasMoreScores = false;
+    let isLoadingMore = false;
+    let loadMoreObserver = null;
+    let activeSearchController = null;
+    let useDirectSupabase = location.hostname.endsWith(".pages.dev");
+    let toastTimer = null;
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.hidden = true;
+      }, 2800);
+    }
+
+    function setResultsMode(active) {
+      heroIntro.hidden = active;
+      homeWelcome.hidden = active;
+      resultsHeader.hidden = !active;
+    }
+
+    function resetHome(fromHistory = false) {
+      searchInput.value = "";
+      activeGroup = "";
+      activeKey = "全部調性";
+      activeFormat = "全部格式";
+      showAllGroups = false;
+      clearBtn.hidden = true;
+      currentItems = [];
+      resultsList.innerHTML = "";
+      setResultsMode(false);
+      renderFilters();
+      if (!fromHistory && (location.search || location.hash === "#results")) {
+        history.replaceState(null, "", location.pathname);
+      }
+      searchInput.focus();
+    }
+
+    async function apiGetStats() {
+      if (!useDirectSupabase) {
+        try {
+          const res = await fetch("/api/stats");
+          if (res.ok) return await res.json();
+        } catch (e) {}
+        useDirectSupabase = true;
+      }
+      return await window.IseeUStaticEngine.getStats();
+    }
+
+    async function apiSearchScores({ q, group, limit, offset, signal }) {
+      if (!useDirectSupabase) {
+        const params = new URLSearchParams({ q, limit: String(limit), offset: String(offset) });
+        if (group) params.set("group", group);
+        try {
+          const res = await fetch(`/api/scores/search?${params.toString()}`, { signal });
+          const ct = res.headers.get("content-type") || "";
+          if (res.ok && ct.includes("application/json")) return await res.json();
+          useDirectSupabase = true;
+        } catch (e) {
+          if (e && e.name === "AbortError") throw e;
+          useDirectSupabase = true;
+        }
+      }
+      return await window.IseeUStaticEngine.searchScores({ q, group, limit, offset });
+    }
+
+    async function loadStats() {
+      try {
+        statsData = await apiGetStats();
+        const total = statsData.total_scores || 6109;
+        const groupCount = (statsData.groups || []).length || 17;
+        document.getElementById("statsSubtitle").textContent = `收錄 ${groupCount} 個敬拜團體 · ${total.toLocaleString()} 份舞台低眩光歌譜`;
+        renderFilters();
+      } catch (e) {}
+    }
+
+    function renderFilters() {
+      // 1. Worship Group Pills
+      const groups = statsData.groups || [];
+      const totalCount = statsData.total_scores || 6109;
+      const visibleGroups = showAllGroups ? groups : groups.slice(0, 5);
+
+      const pillClass = (isActive) => isActive
+        ? "shrink-0 px-3 py-1 rounded-full bg-primary text-on-primary text-[12px] font-semibold tabular-nums transition-colors"
+        : "shrink-0 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant border border-outline-variant text-[12px] font-medium tabular-nums hover:text-on-surface transition-colors";
+
+      let groupHtml = `<button type="button" data-group="" class="${pillClass(!activeGroup)}">全部 (${totalCount.toLocaleString()})</button>`;
+      visibleGroups.forEach((g) => {
+        groupHtml += `<button type="button" data-group="${escapeHtml(g.name)}" class="${pillClass(activeGroup === g.name)}">${escapeHtml(g.name)} (${g.count})</button>`;
+      });
+      if (groups.length > 5) {
+        groupHtml += `<button type="button" id="moreGroupsBtn" class="shrink-0 px-3 py-1 rounded-full bg-surface-container-high text-on-surface border border-outline-variant text-[12px] font-medium hover:bg-surface-container-highest transition-colors">${showAllGroups ? "收合 ▴" : "更多團體 ▾"}</button>`;
+      }
+      groupPillsEl.innerHTML = groupHtml;
+
+      groupPillsEl.querySelectorAll("button[data-group]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeGroup = btn.dataset.group;
+          renderFilters();
+          if (activeGroup && window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+            window.IseeUStaticEngine.trackEvent("group_click", { group_name: activeGroup });
+          }
+          if (!activeGroup && !searchInput.value.trim()) {
+            resetHome();
+          } else {
+            runSearch();
+          }
+        });
+      });
+
+      const moreBtn = document.getElementById("moreGroupsBtn");
+      if (moreBtn) {
+        moreBtn.addEventListener("click", () => {
+          showAllGroups = !showAllGroups;
+          renderFilters();
+        });
+      }
+
+      // 2. Key Chips
+      keyChipsEl.innerHTML = KEY_FILTERS.map((k) => {
+        const isActive = activeKey === k;
+        const cls = isActive
+          ? "shrink-0 px-2.5 py-0.5 rounded-md bg-surface-container-high text-primary border border-primary text-[12px] font-mono font-semibold"
+          : "shrink-0 px-2.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant border border-outline-variant/60 text-[12px] font-mono hover:text-on-surface";
+        return `<button type="button" data-key="${escapeHtml(k)}" class="${cls}">${escapeHtml(k)}</button>`;
+      }).join("");
+
+      keyChipsEl.querySelectorAll("button[data-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeKey = btn.dataset.key;
+          renderFilters();
+          if (searchInput.value.trim() || activeGroup) {
+            runSearch();
+          }
+        });
+      });
+
+      // 3. Format Chips
+      formatChipsEl.innerHTML = FORMAT_FILTERS.map((f) => {
+        const isActive = activeFormat === f;
+        const cls = isActive
+          ? "shrink-0 px-2.5 py-0.5 rounded-md bg-surface-container-high text-on-surface border border-primary text-[12px] font-medium"
+          : "shrink-0 px-2.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant border border-outline-variant/60 text-[12px] font-medium hover:text-on-surface";
+        return `<button type="button" data-fmt="${escapeHtml(f)}" class="${cls}">${escapeHtml(f)}</button>`;
+      }).join("");
+
+      formatChipsEl.querySelectorAll("button[data-fmt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFormat = btn.dataset.fmt;
+          renderFilters();
+          if (searchInput.value.trim() || activeGroup) {
+            runSearch();
+          }
+        });
+      });
+    }
+
+    function getTargetUrl(item) {
+      if (item.source_url && /^https?:\/\//i.test(item.source_url)) {
+        return item.source_url;
+      }
+      const urls = item.file_urls || [];
+      if (urls.length > 1) {
+        const u = new URL(location.href);
+        u.hash = "";
+        u.search = "";
+        u.searchParams.set("sheet", String(item.id));
+        return u.toString();
+      }
+      return urls[0] || "";
+    }
+
+    function getSourceHost(url) {
+      if (!url) return "";
+      try {
+        return new URL(url).hostname.replace(/^www\./i, "");
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function buildShareUrl(item) {
+      const u = new URL(location.href);
+      u.hash = "";
+      u.search = "";
+      u.searchParams.set("q", item.title || "");
+      return u.toString();
+    }
+
+    async function shareSong(item) {
+      const shareUrl = buildShareUrl(item);
+      const shareTitle = `${item.title}${item.key_signature ? `（${item.key_signature}）` : ""} — IseeU 教會司琴找譜`;
+      const shareText = `我在 IseeU 找到「${item.title}」的歌譜，點連結直接看譜：`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const tmp = document.createElement("input");
+          tmp.value = shareUrl;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand("copy");
+          tmp.remove();
+        }
+        showToast(`已複製「${item.title}」分享連結，可貼到 LINE 群組！`);
+      } catch (e) {
+        showToast("無法自動複製，請複製網址列分享");
+      }
+    }
+
+    function matchesClientFilters(item) {
+      if (activeKey !== "全部調性") {
+        const k = (item.key_signature || "").toUpperCase();
+        if (activeKey === "級數") {
+          if (!k.includes("級數")) return false;
+        } else {
+          // Match e.g. "C", "C調", "C原調", "約書亞-C調"
+          const re = new RegExp(`(^|[^A-G#b])${activeKey}(調|原調|$)`, "i");
+          if (!re.test(k)) return false;
+        }
+      }
+      if (activeFormat !== "全部格式") {
+        const st = item.score_type || "";
+        if (!st.includes(activeFormat)) return false;
+      }
+      return true;
+    }
+
+    function groupSongs(items) {
+      const map = new Map();
+      items.forEach((item) => {
+        const normTitle = (item.title || "").trim().toLowerCase();
+        const key = `${normTitle}::${item.group_name || ""}::${item.score_type || ""}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            title: item.title,
+            group_name: item.group_name,
+            score_type: item.score_type,
+            songbook: item.songbook,
+            variants: [],
+          });
+        }
+        map.get(key).variants.push(item);
+      });
+      return Array.from(map.values());
+    }
+
+    function createGroupedCard(group) {
+      const card = document.createElement("article");
+      card.className = "rounded-xl bg-surface-container-low border border-outline-variant p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container transition-colors";
+
+      let selectedIdx = 0;
+      const variants = group.variants;
+
+      const metaParts = [];
+      if (group.group_name) metaParts.push(group.group_name);
+      if (group.score_type && group.score_type !== group.group_name) metaParts.push(group.score_type);
+      if (group.songbook && group.songbook !== group.group_name && group.songbook !== group.score_type) {
+        metaParts.push(group.songbook);
+      }
+
+      const renderInner = () => {
+        const activeItem = variants[selectedIdx];
+        const hasSourceUrl = Boolean(activeItem.source_url && /^https?:\/\//i.test(activeItem.source_url));
+        const fileUrls = activeItem.file_urls || [];
+        const targetUrl = getTargetUrl(activeItem);
+        const host = getSourceHost(hasSourceUrl ? activeItem.source_url : (fileUrls[0] || ""));
+
+        const keyPillsHtml = variants.map((v, idx) => {
+          const label = v.key_signature || (v.file_urls && v.file_urls.length > 1 ? `共 ${v.file_urls.length} 頁` : "原譜");
+          const isSelected = idx === selectedIdx;
+          const isOrig = /原調/.test(label);
+          const cls = isSelected
+            ? (isOrig
+                ? "px-2.5 py-1 rounded-md bg-secondary text-on-secondary font-mono text-[12px] font-semibold"
+                : "px-2.5 py-1 rounded-md bg-primary text-on-primary font-mono text-[12px] font-semibold")
+            : "px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-mono text-[12px] hover:border-primary transition-colors";
+          return `<button type="button" data-vidx="${idx}" class="${cls}">${escapeHtml(label)}</button>`;
+        }).join("");
+
+        const openBtnHtml = targetUrl
+          ? `<a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="open-btn inline-flex items-center justify-center gap-1 px-4 py-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container transition-colors">開譜 ↗</a>`
+          : `<span class="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-container-high text-outline text-[12px] opacity-60 cursor-not-allowed">尚無網址</span>`;
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1 flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-[15px] sm:text-[17px] font-semibold text-on-surface leading-snug break-words">${escapeHtml(group.title)}</h2>
+                <p class="text-[12px] text-on-surface-variant mt-0.5 truncate">
+                  ${escapeHtml(metaParts.join(" · "))}${host ? ` <span class="text-outline">· ${escapeHtml(host)}</span>` : ""}
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${keyPillsHtml}
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-outline-variant/60 shrink-0">
+            <button type="button" class="share-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-tertiary border border-outline-variant text-[12px] sm:text-[13px] font-medium hover:bg-surface-container-highest transition-colors">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">share</span>
+              <span>分享歌譜連結</span>
+            </button>
+            ${openBtnHtml}
+          </footer>
+        `;
+
+        card.querySelectorAll("button[data-vidx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedIdx = Number(btn.dataset.vidx);
+            renderInner();
+          });
+        });
+
+        card.querySelector(".share-btn").addEventListener("click", () => {
+          if (window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+            window.IseeUStaticEngine.trackEvent("share", {
+              song_title: activeItem.title,
+              group_name: activeItem.group_name || "",
+            });
+          }
+          shareSong(activeItem);
+        });
+
+        const openLink = card.querySelector("a.open-btn");
+        if (openLink) {
+          openLink.addEventListener("click", () => {
+            if (window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+              window.IseeUStaticEngine.trackEvent("view_sheet", {
+                song_title: activeItem.title,
+                group_name: activeItem.group_name || "",
+                query: searchInput.value.trim(),
+              });
+            }
+          });
+        }
+      };
+
+      renderInner();
+      return card;
+    }
+
+    function updateResultsMeta(filteredCount, groupedCount) {
+      if (activeKey !== "全部調性" || activeFormat !== "全部格式") {
+        resultsMeta.textContent = `篩選後共 ${filteredCount} 份歌譜（合併為 ${groupedCount} 首）`;
+      } else {
+        resultsMeta.textContent = `找到 ${totalMatched} 份歌譜${totalMatched > currentItems.length ? `（已顯示 ${currentItems.length} 份）` : ""}`;
+      }
+    }
+
+    function attachLoadMoreSentinel() {
+      const old = document.getElementById("loadMoreSentinel");
+      if (old) old.remove();
+      if (loadMoreObserver) {
+        loadMoreObserver.disconnect();
+        loadMoreObserver = null;
+      }
+      if (!hasMoreScores) return;
+
+      const sentinel = document.createElement("div");
+      sentinel.id = "loadMoreSentinel";
+      sentinel.className = "py-3 text-center";
+      const remaining = totalMatched - currentItems.length;
+      sentinel.innerHTML = `<button type="button" id="loadMoreBtn" class="w-full py-2.5 rounded-xl bg-surface-container-low border border-outline-variant text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">往下滑載入更多（還有 ${remaining} 份）</button>`;
+      resultsList.appendChild(sentinel);
+
+      document.getElementById("loadMoreBtn").onclick = loadMoreScores;
+      if ("IntersectionObserver" in window) {
+        loadMoreObserver = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) loadMoreScores();
+        }, { rootMargin: "180px" });
+        loadMoreObserver.observe(sentinel);
+      }
+    }
+
+    async function loadMoreScores() {
+      if (isLoadingMore || !hasMoreScores) return;
+      isLoadingMore = true;
+      const sentinel = document.getElementById("loadMoreSentinel");
+      if (sentinel) {
+        sentinel.innerHTML = `<div class="py-3 text-[13px] text-on-surface-variant">正在載入下 40 份歌譜…</div>`;
+      }
+      try {
+        const data = await apiSearchScores({
+          q: searchInput.value.trim(),
+          group: activeGroup,
+          limit: 40,
+          offset: currentItems.length,
+        });
+        const newItems = data.items || [];
+        currentItems = currentItems.concat(newItems);
+        totalMatched = data.total_matched || currentItems.length;
+        hasMoreScores = Boolean(data.has_more);
+        renderResults();
+      } catch (e) {
+        showToast("載入更多歌譜失敗，請重試");
+        attachLoadMoreSentinel();
+      } finally {
+        isLoadingMore = false;
+      }
+    }
+
+    function renderResults() {
+      resultsList.innerHTML = "";
+      const filtered = currentItems.filter(matchesClientFilters);
+      const grouped = groupSongs(filtered);
+      updateResultsMeta(filtered.length, grouped.length);
+
+      if (!grouped.length) {
+        const emptyWrap = document.createElement("div");
+        emptyWrap.className = "rounded-2xl bg-surface-container-low border border-outline-variant p-6 text-center flex flex-col items-center gap-3";
+        emptyWrap.innerHTML = `
+          <span class="material-symbols-outlined text-[32px] text-outline">music_off</span>
+          <p class="text-[14px] text-on-surface-variant">找不到符合條件的歌譜，試試看簡短關鍵字或切換調性／團體篩選。</p>
+          <button type="button" id="emptyWishBtn" class="px-4 py-2 rounded-full bg-secondary text-on-secondary text-[13px] font-semibold hover:opacity-90 transition-opacity">許願補譜</button>
+        `;
+        resultsList.appendChild(emptyWrap);
+        document.getElementById("emptyWishBtn").addEventListener("click", openWishModal);
+        return;
+      }
+
+      grouped.forEach((grp) => {
+        resultsList.appendChild(createGroupedCard(grp));
+      });
+      attachLoadMoreSentinel();
+    }
+
+    async function runSearch() {
+      const q = searchInput.value.trim();
+      if (!q && !activeGroup) {
+        setResultsMode(false);
+        return;
+      }
+      setResultsMode(true);
+      if (location.hash !== "#results" && location.hash !== "#sheet") {
+        history.pushState({ view: "results" }, "", "#results");
+      }
+
+      if (activeSearchController) activeSearchController.abort();
+      activeSearchController = new AbortController();
+      isLoadingMore = false;
+      hasMoreScores = false;
+      if (loadMoreObserver) {
+        loadMoreObserver.disconnect();
+        loadMoreObserver = null;
+      }
+
+      resultsMeta.textContent = "正在讀取資料庫…";
+      resultsList.innerHTML = `<div class="rounded-xl bg-surface-container-low border border-outline-variant p-8 text-center text-[13px] text-on-surface-variant">正在讀取雲端歌譜資料庫，請稍候…</div>`;
+      searchBtn.disabled = true;
+
+      const urlParams = new URLSearchParams(location.search);
+      if (q) urlParams.set("q", q);
+      else urlParams.delete("q");
+      if (activeGroup) urlParams.set("group", activeGroup);
+      else urlParams.delete("group");
+      const newSearchStr = urlParams.toString();
+      history.replaceState({ view: "results" }, "", location.pathname + (newSearchStr ? `?${newSearchStr}` : "") + "#results");
+
+      const fetchLimit = (activeKey !== "全部調性" || activeFormat !== "全部格式") ? 160 : 40;
+
+      try {
+        const data = await apiSearchScores({
+          q,
+          group: activeGroup,
+          limit: fetchLimit,
+          offset: 0,
+          signal: activeSearchController.signal,
+        });
+        currentItems = data.items || [];
+        totalMatched = data.total_matched || currentItems.length;
+        hasMoreScores = Boolean(data.has_more);
+        if (q && window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+          window.IseeUStaticEngine.trackEvent("search", {
+            query: q,
+            group_name: activeGroup || "",
+            results_count: totalMatched,
+          });
+        }
+        renderResults();
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        resultsMeta.textContent = "讀取失敗，請稍後再試";
+        resultsList.innerHTML = `<div class="rounded-xl bg-surface-container-low border border-outline-variant p-6 text-center text-[13px] text-on-surface-variant">讀取資料庫失敗，請檢查網路或重新搜尋</div>`;
+      } finally {
+        searchBtn.disabled = false;
+      }
+    }
+
+    // Autocomplete
+    let suggestTimer = null;
+    let suggestReqSeq = 0;
+
+    function hideSuggestions() {
+      suggestDropdown.hidden = true;
+      suggestDropdown.innerHTML = "";
+    }
+
+    async function updateSuggestions(q) {
+      const trimmed = (q || "").trim();
+      if (!trimmed) {
+        hideSuggestions();
+        return;
+      }
+      const seq = ++suggestReqSeq;
+      try {
+        const data = await apiSearchScores({ q: trimmed, group: "", limit: 20, offset: 0 });
+        if (seq !== suggestReqSeq || document.activeElement !== searchInput) return;
+        const items = data.items || [];
+        const seenTitles = new Set();
+        const picked = [];
+        for (const it of items) {
+          const t = (it.title || "").trim();
+          if (!t || seenTitles.has(t)) continue;
+          seenTitles.add(t);
+          picked.push(it);
+          if (picked.length >= 10) break;
+        }
+        if (!picked.length) {
+          hideSuggestions();
+          return;
+        }
+        suggestDropdown.innerHTML = picked.map((item) => {
+          const metaText = [item.group_name, item.key_signature].filter(Boolean).join(" · ");
+          return `
+            <button type="button" role="option" data-title="${escapeHtml(item.title)}" class="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-highest transition-colors">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-primary shrink-0">music_note</span>
+                <span class="text-[14px] text-on-surface truncate">${escapeHtml(item.title)}</span>
+              </span>
+              ${metaText ? `<span class="text-[12px] text-on-surface-variant shrink-0 truncate max-w-[45%]">${escapeHtml(metaText)}</span>` : ""}
+            </button>
+          `;
+        }).join("");
+        suggestDropdown.querySelectorAll("button[data-title]").forEach((btn) => {
+          btn.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            searchInput.value = btn.dataset.title;
+            clearBtn.hidden = false;
+            hideSuggestions();
+            runSearch();
+          });
+        });
+        suggestDropdown.hidden = false;
+      } catch (e) {
+        hideSuggestions();
+      }
+    }
+
+    // Modals (Wish Box & Copyright)
+    const wishModal = document.getElementById("wishModal");
+    const modalWishInput = document.getElementById("modalWishInput");
+    const modalWishSubmit = document.getElementById("modalWishSubmit");
+    const modalWishMsg = document.getElementById("modalWishMsg");
+
+    function openWishModal() {
+      const q = searchInput.value.trim();
+      modalWishInput.value = q ? `想找歌譜：${q}` : "";
+      modalWishMsg.textContent = "收到後會列入補譜與更新參考";
+      modalWishMsg.className = "text-[12px] text-on-surface-variant";
+      modalWishSubmit.disabled = false;
+      modalWishSubmit.textContent = "送出";
+      wishModal.hidden = false;
+      modalWishInput.focus();
+    }
+
+    async function submitModalWish() {
+      const val = modalWishInput.value.trim();
+      if (!val) {
+        modalWishInput.focus();
+        return;
+      }
+      modalWishSubmit.disabled = true;
+      modalWishSubmit.textContent = "送出中…";
+      try {
+        const ok = window.IseeUStaticEngine && window.IseeUStaticEngine.submitWish
+          ? await window.IseeUStaticEngine.submitWish(val, searchInput.value.trim())
+          : false;
+        if (ok) {
+          modalWishMsg.textContent = "已收到您的許願，感謝同工回饋！";
+          modalWishMsg.className = "text-[12px] text-tertiary";
+          modalWishInput.value = "";
+          modalWishSubmit.textContent = "已送出";
+        } else {
+          throw new Error("failed");
+        }
+      } catch (e) {
+        modalWishSubmit.disabled = false;
+        modalWishSubmit.textContent = "送出";
+        modalWishMsg.textContent = "送出失敗，請稍後再試";
+        modalWishMsg.className = "text-[12px] text-secondary";
+      }
+    }
+
+    document.getElementById("headerWishBtn").addEventListener("click", openWishModal);
+    document.getElementById("floatingWishBtn").addEventListener("click", openWishModal);
+    document.getElementById("closeWishModal").addEventListener("click", () => { wishModal.hidden = true; });
+    wishModal.addEventListener("click", (e) => { if (e.target === wishModal) wishModal.hidden = true; });
+    modalWishSubmit.addEventListener("click", submitModalWish);
+    modalWishInput.addEventListener("keydown", (e) => { if (e.key === "Enter") submitModalWish(); });
+
+    const copyrightModal = document.getElementById("copyrightModal");
+    document.getElementById("copyrightBtn").addEventListener("click", () => { copyrightModal.hidden = false; });
+    document.getElementById("closeCopyrightModal").addEventListener("click", () => { copyrightModal.hidden = true; });
+    document.getElementById("okCopyrightBtn").addEventListener("click", () => { copyrightModal.hidden = true; });
+    copyrightModal.addEventListener("click", (e) => { if (e.target === copyrightModal) copyrightModal.hidden = true; });
+
+    // Search & Navigation listeners
+    document.getElementById("brandBtn").addEventListener("click", () => resetHome());
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      hideSuggestions();
+      runSearch();
+    });
+    searchInput.addEventListener("input", () => {
+      clearBtn.hidden = !searchInput.value.length;
+      clearTimeout(suggestTimer);
+      suggestTimer = setTimeout(() => updateSuggestions(searchInput.value), 120);
+    });
+    searchInput.addEventListener("focus", () => {
+      if (searchInput.value.trim()) updateSuggestions(searchInput.value);
+    });
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideSuggestions();
+    });
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.hidden = true;
+      hideSuggestions();
+      searchInput.focus();
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) hideSuggestions();
+    });
+
+    window.addEventListener("popstate", () => {
+      if (!location.hash && !resultsHeader.hidden) resetHome(true);
+    });
+
+    renderFilters();
+    loadStats();
+
+    try {
+      if (!sessionStorage.getItem("iseeu_pv_sent") && window.IseeUStaticEngine && window.IseeUStaticEngine.trackEvent) {
+        sessionStorage.setItem("iseeu_pv_sent", "1");
+        window.IseeUStaticEngine.trackEvent("page_view");
+      }
+    } catch (e) {}
+
+    (async function initFromQuery() {
+      const params = new URLSearchParams(location.search);
+      const sheetId = (params.get("sheet") || "").trim();
+      if (sheetId) {
+        const sheetViewer = document.getElementById("sheetViewer");
+        const svTitle = document.getElementById("svTitle");
+        const svSub = document.getElementById("svSub");
+        const svBody = document.getElementById("svBody");
+        appShell.hidden = true;
+        sheetViewer.hidden = false;
+        svBody.innerHTML = `<div class="py-12 text-[13px] text-on-surface-variant">正在載入多頁歌譜…</div>`;
+        try {
+          const rows = await window.IseeUStaticEngine.loadAllRows();
+          const found = rows.find((r) => String(r.id) === sheetId);
+          if (!found || !(found.file_urls || []).length) {
+            svTitle.textContent = "找不到此歌譜";
+            svBody.innerHTML = `<div class="py-12 text-[13px] text-on-surface-variant">找不到對應的歌譜資料</div>`;
+            return;
+          }
+          document.title = `${found.title} — IseeU 教會司琴找譜`;
+          svTitle.textContent = `${found.title}${found.key_signature ? `（${found.key_signature}）` : ""}`;
+          const meta = [found.group_name, found.songbook, `共 ${found.file_urls.length} 頁`].filter(Boolean).join(" · ");
+          svSub.textContent = `${meta} · 💡 長按圖片可下載 / 💻 右鍵另存圖片`;
+          svBody.innerHTML = "";
+          found.file_urls.forEach((u, idx) => {
+            const img = document.createElement("img");
+            img.alt = `${found.title} 第 ${idx + 1} 頁`;
+            img.src = u;
+            img.className = "w-full rounded-xl border border-outline-variant bg-surface-container-low";
+            svBody.appendChild(img);
+          });
+        } catch (e) {
+          svTitle.textContent = "載入失敗";
+          svBody.innerHTML = `<div class="py-12 text-[13px] text-on-surface-variant">載入歌譜失敗，請重新整理重試</div>`;
+        }
+        return;
+      }
+
+      const qParam = (params.get("q") || "").trim();
+      const gParam = (params.get("group") || "").trim();
+      if (qParam) {
+        searchInput.value = qParam;
+        clearBtn.hidden = false;
+      }
+      if (gParam) {
+        activeGroup = gParam;
+        renderFilters();
+      }
+      if (qParam || gParam) {
+        runSearch();
+      }
+    })();
+  </script>
+</body>
+</html>
