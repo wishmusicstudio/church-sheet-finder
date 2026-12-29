@@ -3,380 +3,416 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#202124" />
+  <meta name="theme-color" content="#0A0D14" />
   <link rel="icon" type="image/png" href="/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
   <title>IseeU 流量與找譜統計</title>
   <script src="/sb-search.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#0A0D14',
+            surface: '#121722',
+            'surface-elevated': '#181F2E',
+            'surface-hover': '#1E2738',
+            border: '#242D3F',
+            'border-subtle': '#1B2230',
+            ink: '#F1F5F9',
+            'ink-muted': '#94A3B8',
+            'ink-subtle': '#8FA1B8',
+            accent: '#22D3EE',
+            'accent-dim': '#083344',
+            'accent-soft': 'rgba(34, 211, 238, 0.12)',
+            alert: '#F59E0B',
+            'alert-surface': 'rgba(245, 158, 11, 0.08)',
+            'alert-border': 'rgba(245, 158, 11, 0.28)',
+            emerald: '#10B981',
+            indigo: '#818CF8',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #202124;
-      --surface: #292a2d;
-      --card: #2d2e31;
-      --border: #3c4043;
-      --text: #e8eaed;
-      --muted: #9aa0a6;
-      --accent: #8ab4f8;
-      --gold: #f6d58e;
-      --green: #81c995;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Product Sans", -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: #fff;
-    }
-    .brand-logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
-    .brand-logo span { color: var(--gold); }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn.active { background: var(--accent); color: #202124; border-color: var(--accent); }
-    .btn:hover { opacity: 0.92; }
-
-    .container {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 12px 16px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* Compact KPI Row */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 780px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-val { font-size: 22px; font-weight: 800; color: #fff; line-height: 1.1; }
-    .kpi-sub { font-size: 11px; color: var(--accent); width: 100%; margin-top: 2px; }
-
-    /* Compact Trend Panel */
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .panel-head h2 {
-      margin: 0;
-      font-size: 14px;
-      color: #fff;
-      white-space: nowrap;
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
       overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .toggle-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--accent);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
+      direction: ltr;
+      vertical-align: middle;
     }
-    .toggle-btn:hover { background: #35363a; }
-
-    .yt-chart-box {
-      position: relative;
-      width: 100%;
-      user-select: none;
-    }
-    .yt-chart-svg {
-      width: 100%;
-      height: 112px;
-      display: block;
-      overflow: visible;
-    }
-    .yt-chart-dates {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      padding-right: 34px;
-      margin-top: 2px;
-    }
-    .yt-tooltip {
-      display: none;
-      position: absolute;
-      top: 4px;
-      background: #18191b;
-      border: 1px solid #3c4043;
-      border-radius: 10px;
-      padding: 8px 12px;
-      pointer-events: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-      z-index: 10;
-      min-width: 125px;
-    }
-    .yt-tooltip.show { display: block; }
-    .yt-tt-date { font-size: 11px; color: #cbd5e1; margin-bottom: 2px; }
-    .yt-tt-val { font-size: 18px; font-weight: 800; color: #ffffff; line-height: 1.2; }
-    .yt-tt-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-
-    /* 3-Column Bento Grid for 100% single-screen overview */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      align-items: start;
-    }
-    @media (max-width: 1080px) { .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 680px) { .bento-grid { grid-template-columns: 1fr; } }
-
-    .list-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      gap: 8px;
-      font-size: 13px;
-      min-width: 0;
-    }
-    .list-row:last-child { border-bottom: none; }
-    .row-main {
-      min-width: 0;
-      flex: 1;
-    }
-    .row-title {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .panel.expanded .row-title {
-      white-space: normal;
-      word-break: break-word;
-    }
-    .row-sub {
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-top: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .badge {
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: rgba(246, 213, 142, 0.16);
-      color: var(--gold);
-      margin-left: 5px;
-    }
-    .count-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      background: rgba(138, 180, 248, 0.14);
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .empty { color: var(--muted); font-size: 12px; padding: 10px 0; text-align: center; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="/">
-      <div class="brand-logo">Isee<span>U</span></div>
-      <div class="brand-sub">流量與找譜統計後台</div>
-    </a>
-    <div class="controls">
-      <button class="btn range-btn" data-days="7">近 7 天</button>
-      <button class="btn range-btn active" data-days="30">近 30 天</button>
-      <button class="btn range-btn" data-days="90">近 90 天</button>
-      <button class="btn" id="refreshBtn">重新整理</button>
-    </div>
-  </header>
+<body class="bg-canvas text-ink font-sans antialiased selection:bg-accent-soft selection:text-accent">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Command Header -->
+    <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-border">
+      <div class="max-w-[1380px] mx-auto px-4 sm:px-6 min-h-16 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+        <a href="/" class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg">
+          <div class="w-9 h-9 rounded-lg bg-accent-dim border border-accent/30 flex items-center justify-center text-accent group-hover:bg-accent/20 transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[20px]">music_note</span>
+          </div>
+          <div class="flex items-baseline gap-2.5">
+            <span class="text-[20px] font-bold tracking-tight text-ink">IseeU</span>
+            <span class="text-[13px] font-medium text-ink-muted border-l border-border pl-2.5">流量與找譜統計後台</span>
+          </div>
+        </a>
 
-  <main class="container">
-    <section class="kpi-grid" id="kpiGrid">
-      <div class="kpi-card"><div class="kpi-label">載入統計中…</div></div>
-    </section>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <!-- Segmented Time Filter -->
+          <nav aria-label="時間區間" class="inline-flex items-center bg-surface border border-border rounded-lg p-1 gap-0.5">
+            <button type="button" data-days="7" aria-pressed="false" class="range-btn px-3 py-1.5 rounded-md text-[13px] font-medium text-ink-muted hover:text-ink transition-colors">近 7 天</button>
+            <button type="button" data-days="30" aria-pressed="true" class="range-btn px-3 py-1.5 rounded-md text-[13px] font-semibold bg-surface-elevated text-accent border border-accent/25 shadow-sm transition-colors">近 30 天</button>
+            <button type="button" data-days="90" aria-pressed="false" class="range-btn px-3 py-1.5 rounded-md text-[13px] font-medium text-ink-muted hover:text-ink transition-colors">近 90 天</button>
+          </nav>
 
-    <section class="panel" id="trendPanel">
-      <div class="panel-head">
-        <h2>每日使用人數趨勢（台灣時間）</h2>
-        <span style="font-size:11px;color:var(--muted);">移動滑鼠查看每日人數</span>
+          <!-- Last Updated -->
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface/60 border border-border-subtle text-[12px] text-ink-subtle font-mono tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald" id="statusDot"></span>
+            <span id="lastUpdated">載入中…</span>
+          </div>
+
+          <!-- Refresh Button -->
+          <button type="button" id="refreshBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-hover border border-border text-[13px] font-medium text-ink transition-colors">
+            <span class="material-symbols-outlined text-[16px] text-ink-muted" id="refreshIcon">refresh</span>
+            <span>重新整理</span>
+          </button>
+        </div>
       </div>
-      <div id="dailyChart"></div>
-    </section>
+    </header>
 
-    <div class="bento-grid">
-      <section class="panel" id="panelSongs">
-        <div class="panel-head">
-          <h2>熱門詩歌（Top 20）</h2>
-          <button class="toggle-btn" style="display:none;" data-panel="panelSongs"></button>
-        </div>
-        <div id="topSongsList"></div>
+    <!-- Main Bento Workspace -->
+    <main class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-5">
+      <!-- Error Banner (hidden by default) -->
+      <div id="errorBanner" hidden class="bg-alert-surface border border-alert-border rounded-xl px-4 py-3 text-[13px] text-alert flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">error</span>
+        <span id="errorText"></span>
+      </div>
+
+      <!-- Row 1: 4 KPI Bento Cards -->
+      <section aria-label="核心指標" id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+        <article class="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-ink-muted">今日使用人數</span>
+            <span class="w-8 h-8 rounded-lg bg-accent-soft text-accent flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]">group</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-[34px] leading-none font-bold tracking-tight font-mono tabular-nums text-ink">—</span>
+            <span class="text-[12px] font-medium text-ink-muted bg-surface-elevated px-2.5 py-1 rounded-md border border-border-subtle tabular-nums">載入中…</span>
+          </div>
+        </article>
+        <article class="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-ink-muted">今日搜尋次數</span>
+            <span class="w-8 h-8 rounded-lg bg-surface-elevated text-indigo flex items-center justify-center border border-border-subtle">
+              <span class="material-symbols-outlined text-[18px]">search</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-[34px] leading-none font-bold tracking-tight font-mono tabular-nums text-ink">—</span>
+            <span class="text-[12px] font-medium text-ink-muted bg-surface-elevated px-2.5 py-1 rounded-md border border-border-subtle tabular-nums">載入中…</span>
+          </div>
+        </article>
+        <article class="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-ink-muted">本月累積人數</span>
+            <span class="w-8 h-8 rounded-lg bg-surface-elevated text-emerald flex items-center justify-center border border-border-subtle">
+              <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-[34px] leading-none font-bold tracking-tight font-mono tabular-nums text-ink">—</span>
+            <span class="text-[12px] font-medium text-ink-muted bg-surface-elevated px-2.5 py-1 rounded-md border border-border-subtle tabular-nums">載入中…</span>
+          </div>
+        </article>
+        <article class="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-ink-muted">本月累積搜尋</span>
+            <span class="w-8 h-8 rounded-lg bg-surface-elevated text-accent flex items-center justify-center border border-border-subtle">
+              <span class="material-symbols-outlined text-[18px]">library_music</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-[34px] leading-none font-bold tracking-tight font-mono tabular-nums text-ink">—</span>
+            <span class="text-[12px] font-medium text-ink-muted bg-surface-elevated px-2.5 py-1 rounded-md border border-border-subtle tabular-nums">載入中…</span>
+          </div>
+        </article>
       </section>
 
-      <section class="panel" id="panelQueries">
-        <div class="panel-head">
-          <h2>熱門搜尋關鍵字</h2>
-          <button class="toggle-btn" style="display:none;" data-panel="panelQueries"></button>
-        </div>
-        <div id="topQueriesList"></div>
+      <!-- Row 2: Daily Trend Chart (8 cols) + Device Ratio (4 cols) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Daily Trend Chart -->
+        <article class="lg:col-span-8 bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-[16px] font-semibold text-ink">每日使用人數趨勢（台灣時間）</h2>
+              <p class="text-[12px] text-ink-subtle mt-0.5">移動滑鼠查看每日人數</p>
+            </div>
+            <div id="chartDateRange" class="flex items-center gap-2 text-[12px] font-mono tabular-nums text-ink-muted bg-surface-elevated px-3 py-1.5 rounded-lg border border-border-subtle">
+              <span>—</span>
+            </div>
+          </div>
+          <div id="dailyChart" class="relative w-full min-h-[210px] select-none flex items-center justify-center text-[13px] text-ink-subtle">
+            載入趨勢圖中…
+          </div>
+        </article>
+
+        <!-- Panel 6: Device Ratio (Donut + Bars) -->
+        <article id="panelDevices" class="lg:col-span-4 bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[16px] font-semibold text-ink">使用裝置比例</h2>
+            <span id="devicesTotal" class="text-[12px] font-mono text-ink-subtle tabular-nums">—</span>
+          </div>
+          <div id="devicesList" class="my-auto text-[13px] text-ink-subtle text-center py-8">載入中…</div>
+        </article>
       </section>
 
-      <section class="panel" id="panelZero">
-        <div class="panel-head">
-          <h2>查無結果關鍵字（缺譜）</h2>
-          <button class="toggle-btn" style="display:none;" data-panel="panelZero"></button>
-        </div>
-        <div id="zeroQueriesList"></div>
+      <!-- Row 3: 3-Column Bento Analytics -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <!-- Panel 1: 熱門詩歌（Top 20） -->
+        <article id="panelSongs" class="bg-surface border border-border rounded-xl p-5 flex flex-col justify-start gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-accent shrink-0">trending_up</span>
+              <h2 class="text-[15px] font-semibold text-ink truncate">熱門詩歌（Top 20）</h2>
+            </div>
+            <button type="button" hidden data-panel="panelSongs" aria-expanded="false" class="toggle-btn text-[12px] font-medium text-accent hover:text-ink bg-accent-soft px-2.5 py-1 rounded-md transition-colors shrink-0"></button>
+          </div>
+          <ul id="topSongsList" class="flex flex-col gap-2.5"></ul>
+        </article>
+
+        <!-- Panel 2: 熱門搜尋關鍵字 -->
+        <article id="panelQueries" class="bg-surface border border-border rounded-xl p-5 flex flex-col justify-start gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-indigo shrink-0">manage_search</span>
+              <h2 class="text-[15px] font-semibold text-ink truncate">熱門搜尋關鍵字</h2>
+            </div>
+            <button type="button" hidden data-panel="panelQueries" aria-expanded="false" class="toggle-btn text-[12px] font-medium text-ink-muted hover:text-ink bg-surface-elevated px-2.5 py-1 rounded-md border border-border-subtle transition-colors shrink-0"></button>
+          </div>
+          <ul id="topQueriesList" class="flex flex-col gap-2.5"></ul>
+        </article>
+
+        <!-- Panel 3: 查無結果關鍵字（缺譜） -->
+        <article id="panelZero" class="bg-alert-surface border border-alert-border rounded-xl p-5 flex flex-col justify-start gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-alert shrink-0">warning</span>
+              <h2 class="text-[15px] font-semibold text-ink truncate">查無結果關鍵字（缺譜）</h2>
+            </div>
+            <button type="button" hidden data-panel="panelZero" aria-expanded="false" class="toggle-btn text-[12px] font-medium text-alert hover:bg-alert/20 bg-alert/10 px-2.5 py-1 rounded-md border border-alert/25 transition-colors shrink-0"></button>
+          </div>
+          <ul id="zeroQueriesList" class="flex flex-col gap-2.5"></ul>
+        </article>
       </section>
 
-      <section class="panel" id="panelWishes">
-        <div class="panel-head">
-          <h2>同工許願排行</h2>
-          <button class="toggle-btn" style="display:none;" data-panel="panelWishes"></button>
-        </div>
-        <div id="wishesList"></div>
-      </section>
+      <!-- Row 4: 2-Column Bento (Staff Wishes + Worship Teams) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Panel 4: 同工許願排行 (7 cols) -->
+        <article id="panelWishes" class="lg:col-span-7 bg-surface border border-border rounded-xl p-5 flex flex-col justify-start gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-emerald shrink-0">assignment_add</span>
+              <h2 class="text-[15px] font-semibold text-ink truncate">同工許願排行</h2>
+            </div>
+            <button type="button" hidden data-panel="panelWishes" aria-expanded="false" class="toggle-btn text-[12px] font-medium text-ink-muted hover:text-ink bg-surface-elevated px-2.5 py-1 rounded-md border border-border-subtle transition-colors shrink-0"></button>
+          </div>
+          <ul id="wishesList" class="flex flex-col gap-2.5"></ul>
+        </article>
 
-      <section class="panel" id="panelGroups">
-        <div class="panel-head">
-          <h2>敬拜團體熱度</h2>
-          <button class="toggle-btn" style="display:none;" data-panel="panelGroups"></button>
-        </div>
-        <div id="topGroupsList"></div>
+        <!-- Panel 5: 敬拜團體熱度 (5 cols) -->
+        <article id="panelGroups" class="lg:col-span-5 bg-surface border border-border rounded-xl p-5 flex flex-col justify-start gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-[18px] text-accent shrink-0">groups</span>
+              <h2 class="text-[15px] font-semibold text-ink truncate">敬拜團體熱度</h2>
+            </div>
+            <button type="button" hidden data-panel="panelGroups" aria-expanded="false" class="toggle-btn text-[12px] font-medium text-ink-muted hover:text-ink bg-surface-elevated px-2.5 py-1 rounded-md border border-border-subtle transition-colors shrink-0"></button>
+          </div>
+          <ul id="topGroupsList" class="flex flex-col gap-3"></ul>
+        </article>
       </section>
-
-      <section class="panel" id="panelDevices">
-        <div class="panel-head">
-          <h2>使用裝置比例</h2>
-          <button class="toggle-btn" style="display:none;" data-panel="panelDevices"></button>
-        </div>
-        <div id="devicesList"></div>
-      </section>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <script>
     let currentDays = 30;
     const DEFAULT_LIMIT = 3;
-    const DEVICE_LABELS = { mobile: "手機", tablet: "平板 / iPad", desktop: "電腦" };
+    const DEVICE_META = {
+      mobile: { label: "手機", color: "#22D3EE", dotClass: "bg-accent", short: "手機為主" },
+      desktop: { label: "電腦", color: "#818CF8", dotClass: "bg-indigo", short: "電腦為主" },
+      tablet: { label: "平板 / iPad", color: "#10B981", dotClass: "bg-emerald", short: "平板為主" },
+    };
     const expandedState = {};
     let lastData = null;
 
     function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTimeNow() {
+      const now = new Date();
+      return now.toLocaleTimeString("zh-TW", {
+        timeZone: "Asia/Taipei",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
+    }
+
+    function formatZhDate(iso) {
+      const [y, m, d] = String(iso || "").split("-");
+      if (!y || !m || !d) return iso || "";
+      return `${y}年${Number(m)}月${Number(d)}日`;
+    }
+
+    function formatShortDate(iso) {
+      const parts = String(iso || "").split("-");
+      if (parts.length !== 3) return iso || "";
+      return `${parts[1]}/${parts[2]}`;
     }
 
     async function loadAnalytics() {
+      const refreshIcon = document.getElementById("refreshIcon");
+      const errorBanner = document.getElementById("errorBanner");
+      refreshIcon.classList.add("animate-spin");
+      errorBanner.hidden = true;
+
       try {
         lastData = await window.IseeUStaticEngine.getAnalytics(currentDays);
         renderAll(lastData);
+        document.getElementById("lastUpdated").textContent = `更新於 ${formatTimeNow()}`;
+        document.getElementById("statusDot").className = "w-1.5 h-1.5 rounded-full bg-emerald";
       } catch (e) {
-        document.getElementById("kpiGrid").innerHTML = `<div class="kpi-card"><div class="kpi-label">讀取統計失敗：${esc(e.message)}</div></div>`;
+        document.getElementById("errorText").textContent = `讀取統計失敗：${e.message || e}`;
+        errorBanner.hidden = false;
+        document.getElementById("lastUpdated").textContent = "更新失敗";
+        document.getElementById("statusDot").className = "w-1.5 h-1.5 rounded-full bg-alert";
+      } finally {
+        refreshIcon.classList.remove("animate-spin");
       }
     }
 
     function renderAll(data) {
       renderKpis(data.today || {}, data.month || {});
       renderDailyChart(data.daily || []);
-      renderCollapsible("panelSongs", "topSongsList", data.top_songs || [], "尚無開譜或分享紀錄", (item, i) => `
-        <div class="list-row">
-          <div class="row-main">
-            <div class="row-title" title="${esc(item.title)}"><strong>${i + 1}. ${esc(item.title)}</strong>${item.group_name ? `<span class="badge">${esc(item.group_name)}</span>` : ""}</div>
+      renderDevices(data.devices || []);
+
+      const zeroSet = new Set((data.zero_result_queries || []).map((q) => q.query));
+
+      renderCollapsible("panelSongs", "topSongsList", data.top_songs || [], "尚無開譜或分享紀錄", (item, i, expanded) => {
+        const rankBadge = i === 0
+          ? "bg-accent-dim text-accent"
+          : "bg-surface text-ink-muted border border-border";
+        return `
+          <li class="flex items-center justify-between gap-3 p-3 rounded-lg bg-surface-elevated/70 border border-border-subtle">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 h-6 rounded-md ${rankBadge} font-mono text-[12px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+              <div class="min-w-0">
+                <div class="text-[14px] font-medium text-ink ${expanded ? "break-words" : "truncate"}" title="${esc(item.title)}">${esc(item.title)}</div>
+                ${item.group_name ? `
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="text-[11px] px-1.5 py-0.5 rounded bg-surface text-ink-muted border border-border">${esc(item.group_name)}</span>
+                  </div>` : ""}
+              </div>
+            </div>
+            <span class="text-[12px] font-mono text-ink-muted tabular-nums shrink-0">開譜 ${item.views || 0} · 分享 ${item.shares || 0}</span>
+          </li>
+        `;
+      });
+
+      renderCollapsible("panelQueries", "topQueriesList", data.top_queries || [], "尚無搜尋關鍵字紀錄", (item, i, expanded) => {
+        const rankBadge = i === 0
+          ? "bg-indigo/15 text-indigo"
+          : "bg-surface text-ink-muted border border-border";
+        return `
+          <li class="flex items-center justify-between gap-3 p-3 rounded-lg bg-surface-elevated/70 border border-border-subtle">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 h-6 rounded-md ${rankBadge} font-mono text-[12px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+              <span class="text-[14px] font-medium text-ink ${expanded ? "break-words" : "truncate"}" title="${esc(item.query)}">${esc(item.query)}</span>
+            </div>
+            <span class="text-[12px] font-mono text-ink-muted bg-surface px-2.5 py-1 rounded-md border border-border tabular-nums shrink-0">${item.cnt} 次</span>
+          </li>
+        `;
+      });
+
+      renderCollapsible("panelZero", "zeroQueriesList", data.zero_result_queries || [], "目前沒有查無結果的搜尋", (item, i, expanded) => `
+        <li class="flex items-center justify-between gap-3 p-3 rounded-lg bg-surface/90 border border-alert/20">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-6 h-6 rounded-md bg-alert/15 text-alert font-mono text-[12px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+            <span class="text-[14px] font-medium text-ink ${expanded ? "break-words" : "truncate"}" title="${esc(item.query)}">${esc(item.query)}</span>
           </div>
-          <span class="count-pill">開${item.views || 0} · 傳${item.shares || 0}</span>
-        </div>
+          <span class="text-[12px] font-mono font-semibold text-alert bg-alert/10 px-2.5 py-1 rounded-md tabular-nums shrink-0">${item.cnt} 次</span>
+        </li>
       `);
-      renderCollapsible("panelQueries", "topQueriesList", data.top_queries || [], "尚無搜尋關鍵字紀錄", (item, i) => `
-        <div class="list-row">
-          <div class="row-main"><div class="row-title" title="${esc(item.query)}">${i + 1}. ${esc(item.query)}</div></div>
-          <span class="count-pill">${item.cnt} 次</span>
-        </div>
-      `);
-      renderCollapsible("panelZero", "zeroQueriesList", data.zero_result_queries || [], "目前沒有查無結果的搜尋", (item, i) => `
-        <div class="list-row">
-          <div class="row-main"><div class="row-title" title="${esc(item.query)}">${i + 1}. ${esc(item.query)}</div></div>
-          <span class="count-pill" style="color:#f28b82;background:rgba(242,139,130,0.14);">${item.cnt} 次</span>
-        </div>
-      `);
-      renderCollapsible("panelWishes", "wishesList", data.recent_wishes || [], "尚無同工許願留言", (item, i) => `
-        <div class="list-row">
-          <div class="row-main">
-            <div class="row-title" title="${esc(item.content)}">${i + 1}. ${esc(item.content)}</div>
-            <div class="row-sub">最近 ${esc(item.created_at)}${item.query ? ` · 搜尋「${esc(item.query)}」` : ""}</div>
-          </div>
-          <span class="count-pill">${item.cnt || 1} 次</span>
-        </div>
-      `);
-      renderCollapsible("panelGroups", "topGroupsList", data.top_groups || [], "尚無團體互動紀錄", (item, i) => `
-        <div class="list-row">
-          <div class="row-main"><div class="row-title">${i + 1}. ${esc(item.group_name)}</div></div>
-          <span class="count-pill">${item.cnt} 次</span>
-        </div>
-      `);
-      renderCollapsible("panelDevices", "devicesList", data.devices || [], "尚無裝置資料", (item) => `
-        <div class="list-row">
-          <div class="row-main"><div class="row-title">${esc(DEVICE_LABELS[item.device] || item.device)}</div></div>
-          <span class="count-pill">${item.visitors} 人</span>
-        </div>
-      `);
+
+      renderCollapsible("panelWishes", "wishesList", data.recent_wishes || [], "尚無同工許願留言", (item, i, expanded) => {
+        const rankBadge = i === 0
+          ? "bg-emerald/15 text-emerald"
+          : "bg-surface text-ink-muted border border-border";
+        const isMissingLink = item.query && zeroSet.has(item.query);
+        const subParts = [`最近 ${esc(item.created_at)}`];
+        if (item.query) subParts.push(`搜尋「${esc(item.query)}」`);
+        subParts.push(`${item.cnt || 1} 次`);
+        return `
+          <li class="flex items-center justify-between gap-4 p-3 rounded-lg bg-surface-elevated/70 border border-border-subtle">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="w-6 h-6 mt-0.5 rounded-md ${rankBadge} font-mono text-[12px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+              <div class="min-w-0">
+                <div class="text-[14px] font-medium text-ink ${expanded ? "break-words" : "truncate"}" title="${esc(item.content)}">${esc(item.content)}</div>
+                <div class="text-[12px] font-mono text-ink-subtle mt-0.5 tabular-nums">${subParts.join(" · ")}</div>
+              </div>
+            </div>
+            ${isMissingLink ? `<span class="text-[11px] font-medium px-2 py-1 rounded bg-alert/15 text-alert border border-alert/25 shrink-0">缺譜連動</span>` : ""}
+          </li>
+        `;
+      });
+
+      const groups = data.top_groups || [];
+      const maxGroupCnt = Math.max(1, ...groups.map((g) => g.cnt || 0));
+      const groupBarColors = ["bg-accent", "bg-indigo", "bg-emerald"];
+      renderCollapsible("panelGroups", "topGroupsList", groups, "尚無團體互動紀錄", (item, i) => {
+        const pct = Math.min(100, Math.round(((item.cnt || 0) / maxGroupCnt) * 1000) / 10);
+        const barColor = groupBarColors[i % groupBarColors.length];
+        const numColor = i === 0 ? "text-accent" : "text-ink-muted";
+        return `
+          <li class="flex flex-col gap-1.5 p-3 rounded-lg bg-surface-elevated/70 border border-border-subtle">
+            <div class="flex items-center justify-between text-[13px] gap-2">
+              <span class="flex items-center gap-2 font-medium text-ink min-w-0 truncate">
+                <span class="font-mono text-[12px] ${numColor} font-bold shrink-0">${i + 1}.</span>
+                <span class="truncate">${esc(item.group_name)}</span>
+              </span>
+              <span class="font-mono text-[12px] text-ink-muted tabular-nums shrink-0">${item.cnt} 次</span>
+            </div>
+            <div class="h-1.5 w-full bg-surface rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </li>
+        `;
+      });
     }
 
     function renderCollapsible(panelId, listId, list, emptyText, rowHtmlFn) {
@@ -384,157 +420,278 @@
       const listEl = document.getElementById(listId);
       const btn = panel.querySelector(".toggle-btn");
       const isExpanded = Boolean(expandedState[panelId]);
-      panel.classList.toggle("expanded", isExpanded);
 
       if (!list.length) {
-        listEl.innerHTML = `<div class="empty">${emptyText}</div>`;
-        btn.style.display = "none";
+        listEl.innerHTML = `<li class="text-[13px] text-ink-subtle text-center py-6">${emptyText}</li>`;
+        btn.hidden = true;
         return;
       }
 
       if (list.length > DEFAULT_LIMIT) {
-        btn.style.display = "inline-block";
-        btn.textContent = isExpanded ? "收合 ▴" : `展開 (${list.length}) ▾`;
+        btn.hidden = false;
+        btn.setAttribute("aria-expanded", String(isExpanded));
+        btn.textContent = isExpanded ? "收合 ▴" : `展開 (${list.length})`;
       } else {
-        btn.style.display = "none";
+        btn.hidden = true;
       }
 
       const visible = isExpanded ? list : list.slice(0, DEFAULT_LIMIT);
-      listEl.innerHTML = visible.map(rowHtmlFn).join("");
+      listEl.innerHTML = visible.map((item, idx) => rowHtmlFn(item, idx, isExpanded)).join("");
     }
 
     function renderKpis(today, month) {
       const todayActions = (today.sheet_views || 0) + (today.shares || 0) + (today.downloads || 0);
-      document.getElementById("kpiGrid").innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">今日使用人數</div>
-          <div class="kpi-val">${today.visitors || 0}</div>
-          <div class="kpi-sub">瀏覽 ${today.page_views || 0} 次</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">今日搜尋次數</div>
-          <div class="kpi-val">${today.searches || 0}</div>
-          <div class="kpi-sub">開譜／分享 ${todayActions} 次</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">本月累積人數</div>
-          <div class="kpi-val" style="color:var(--gold);">${month.visitors || 0}</div>
-          <div class="kpi-sub">瀏覽 ${month.page_views || 0} 次</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">本月累積搜尋</div>
-          <div class="kpi-val">${month.searches || 0}</div>
-          <div class="kpi-sub">開譜 ${month.sheet_views || 0} · 分享 ${month.shares || 0}</div>
-        </div>
-      `;
+      const cards = [
+        {
+          label: "今日使用人數",
+          val: today.visitors || 0,
+          sub: `瀏覽 ${today.page_views || 0} 次`,
+          icon: "group",
+          iconClass: "bg-accent-soft text-accent",
+        },
+        {
+          label: "今日搜尋次數",
+          val: today.searches || 0,
+          sub: `開譜／分享 ${todayActions} 次`,
+          icon: "search",
+          iconClass: "bg-surface-elevated text-indigo border border-border-subtle",
+        },
+        {
+          label: "本月累積人數",
+          val: month.visitors || 0,
+          sub: `瀏覽 ${month.page_views || 0} 次`,
+          icon: "calendar_month",
+          iconClass: "bg-surface-elevated text-emerald border border-border-subtle",
+        },
+        {
+          label: "本月累積搜尋",
+          val: month.searches || 0,
+          sub: `開譜 ${month.sheet_views || 0} · 分享 ${month.shares || 0}`,
+          icon: "library_music",
+          iconClass: "bg-surface-elevated text-accent border border-border-subtle",
+        },
+      ];
+
+      document.getElementById("kpiGrid").innerHTML = cards.map((c) => `
+        <article class="bg-surface border border-border rounded-xl p-5 flex flex-col justify-between gap-3 hover:border-accent/40 transition-colors">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-ink-muted">${c.label}</span>
+            <span class="w-8 h-8 rounded-lg ${c.iconClass} flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]">${c.icon}</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2 flex-wrap">
+            <span class="text-[34px] leading-none font-bold tracking-tight font-mono tabular-nums text-ink">${c.val}</span>
+            <span class="text-[12px] font-medium text-ink-muted bg-surface-elevated px-2.5 py-1 rounded-md border border-border-subtle tabular-nums">${c.sub}</span>
+          </div>
+        </article>
+      `).join("");
     }
 
-    function formatZhDate(iso) {
-      const [y, m, d] = iso.split("-");
-      return `${y}年${Number(m)}月${Number(d)}日`;
+    function renderDevices(devices) {
+      const el = document.getElementById("devicesList");
+      const totalEl = document.getElementById("devicesTotal");
+      const total = devices.reduce((sum, d) => sum + (d.visitors || 0), 0);
+
+      if (!devices.length || total === 0) {
+        totalEl.textContent = "0 人次";
+        el.innerHTML = `<div class="text-[13px] text-ink-subtle text-center py-6">尚無裝置資料</div>`;
+        return;
+      }
+
+      totalEl.textContent = `共 ${total} 人次`;
+      const sorted = [...devices].sort((a, b) => (b.visitors || 0) - (a.visitors || 0));
+      const circumference = 2 * Math.PI * 46; // 289.03
+      let offset = 0;
+
+      const segments = sorted.map((d) => {
+        const meta = DEVICE_META[d.device] || {
+          label: d.device,
+          color: "#94A3B8",
+          dotClass: "bg-ink-muted",
+          short: d.device,
+        };
+        const pct = ((d.visitors || 0) / total) * 100;
+        const dash = (pct / 100) * circumference;
+        const seg = { ...meta, visitors: d.visitors || 0, pct, dash, offset };
+        offset -= dash;
+        return seg;
+      });
+
+      const topSeg = segments[0];
+
+      el.innerHTML = `
+        <div class="flex items-center gap-5">
+          <div class="relative w-[118px] h-[118px] shrink-0">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#1E2738" stroke-width="14" />
+              ${segments.map((s) => `
+                <circle cx="60" cy="60" r="46" fill="none" stroke="${s.color}" stroke-width="14"
+                  stroke-dasharray="${s.dash.toFixed(2)} ${circumference.toFixed(2)}"
+                  stroke-dashoffset="${s.offset.toFixed(2)}" stroke-linecap="butt" />
+              `).join("")}
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-[18px] font-bold font-mono text-ink tabular-nums">${topSeg.pct.toFixed(1)}%</span>
+              <span class="text-[11px] text-ink-subtle">${esc(topSeg.short)}</span>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-3.5 min-w-0">
+            ${segments.map((s) => `
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[13px] gap-2">
+                  <span class="flex items-center gap-1.5 text-ink font-medium truncate">
+                    <span class="w-2 h-2 rounded-full ${s.dotClass} shrink-0"></span>
+                    <span class="truncate">${esc(s.label)}</span>
+                  </span>
+                  <span class="font-mono text-[12px] text-ink-muted tabular-nums shrink-0">${s.visitors} 人 (${s.pct.toFixed(1)}%)</span>
+                </div>
+                <div class="h-1.5 w-full bg-surface-elevated rounded-full overflow-hidden">
+                  <div class="h-full rounded-full" style="width: ${s.pct.toFixed(1)}%; background-color: ${s.color};"></div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
     }
 
     function renderDailyChart(daily) {
       const el = document.getElementById("dailyChart");
+      const rangeEl = document.getElementById("chartDateRange");
+
       if (!daily.length) {
-        el.innerHTML = `<div class="empty">尚無紀錄</div>`;
+        rangeEl.innerHTML = `<span>尚無資料</span>`;
+        el.innerHTML = `<div class="text-[13px] text-ink-subtle py-12">尚無每日使用紀錄</div>`;
         return;
       }
 
-      const rawMax = Math.max(0, ...daily.map(d => d.visitors || 0));
-      const yMax = Math.max(3, Math.ceil(rawMax / 3) * 3);
-      const ticks = [yMax, Math.round((yMax * 2) / 3), Math.round(yMax / 3), 0];
+      rangeEl.innerHTML = `
+        <span>${formatZhDate(daily[0].day)}</span>
+        <span class="text-ink-subtle">→</span>
+        <span>${formatZhDate(daily[daily.length - 1].day)}</span>
+      `;
 
-      const W = 1000;
-      const H = 112;
-      const padL = 6;
-      const padR = 38;
-      const padT = 10;
-      const padB = 8;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
+      const rawMax = Math.max(0, ...daily.map((d) => d.visitors || 0));
+      const yMax = Math.max(4, Math.ceil(rawMax / 4) * 4);
+      const ticks = [yMax, Math.round((yMax * 3) / 4), Math.round(yMax / 2), Math.round(yMax / 4), 0];
 
-      const coords = daily.map((d, i) => {
-        const x = daily.length === 1 ? padL + plotW / 2 : padL + (i / (daily.length - 1)) * plotW;
-        const y = padT + plotH - ((d.visitors || 0) / yMax) * plotH;
-        return { x, y, d };
+      const W = 820, H = 200;
+      const xStart = 48, xEnd = 800, yTop = 16, yBase = 168;
+      const plotW = xEnd - xStart;
+      const plotH = yBase - yTop;
+
+      const pts = daily.map((d, idx) => {
+        const x = daily.length === 1 ? xStart + plotW / 2 : xStart + (idx / (daily.length - 1)) * plotW;
+        const y = yBase - ((d.visitors || 0) / yMax) * plotH;
+        return { d, x: +x.toFixed(1), y: +y.toFixed(1), idx };
       });
 
-      const pointsAttr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-      const gridHtml = ticks.map(t => {
-        const gy = (padT + plotH - (t / yMax) * plotH).toFixed(1);
+      const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
+      const areaD = `${lineD} L${pts[pts.length - 1].x},${yBase} L${pts[0].x},${yBase} Z`;
+
+      const gridHtml = ticks.map((t, idx) => {
+        const gy = (yBase - (t / yMax) * plotH).toFixed(1);
+        const dash = idx === ticks.length - 1 ? "" : 'stroke-dasharray="3 3"';
         return `
-          <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
-          <text x="${W - padR + 8}" y="${Number(gy) + 3.5}" fill="#9aa0a6" font-size="11">${t}</text>
+          <line x1="44" y1="${gy}" x2="804" y2="${gy}" stroke="#242D3F" ${dash} />
+          <text x="36" y="${Number(gy) + 4}">${t}</text>
         `;
       }).join("");
 
-      const startLabel = formatZhDate(daily[0].day);
-      const endLabel = formatZhDate(daily[daily.length - 1].day);
+      let peakIdx = 0;
+      pts.forEach((p, i) => {
+        if ((p.d.visitors || 0) >= (pts[peakIdx].d.visitors || 0)) peakIdx = i;
+      });
+
+      // Pick up to 5 evenly spaced X labels (at 0%, 25%, 50%, 75%, 100%) so labels never overlap
+      const labelIndices = new Set([0, pts.length - 1]);
+      if (pts.length >= 5) {
+        [0.25, 0.5, 0.75].forEach((r) => {
+          const idx = Math.round((pts.length - 1) * r);
+          if (idx > 0 && idx < pts.length - 1) labelIndices.add(idx);
+        });
+      }
+      const xLabelsHtml = [...labelIndices].sort((a, b) => a - b).map((i) => {
+        const p = pts[i];
+        const anchor = i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle";
+        const fillAttr = i === peakIdx && (p.d.visitors || 0) > 0 ? 'fill="#22D3EE"' : "";
+        return `<text x="${p.x}" y="190" text-anchor="${anchor}" ${fillAttr}>${formatShortDate(p.d.day)}</text>`;
+      }).join("");
 
       el.innerHTML = `
-        <div class="yt-chart-box" id="ytChartBox">
-          <svg class="yt-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-            ${gridHtml}
-            <line id="ytCrosshair" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" style="display:none;" />
-            <polyline fill="none" stroke="#6366f1" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pointsAttr}" />
-            <circle id="ytDot" cx="0" cy="0" r="5" fill="#6366f1" stroke="#ffffff" stroke-width="1.5" style="display:none;" />
-          </svg>
-          <div class="yt-chart-dates">
-            <span>${startLabel}</span>
-            <span>${endLabel}</span>
-          </div>
-          <div class="yt-tooltip" id="ytTooltip">
-            <div class="yt-tt-date" id="ytTtDate"></div>
-            <div class="yt-tt-val" id="ytTtVal"></div>
-            <div class="yt-tt-sub" id="ytTtSub"></div>
-          </div>
+        <div id="chartTooltip" hidden class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full bg-surface-elevated border border-accent/40 rounded-lg px-3 py-2 shadow-xl whitespace-nowrap">
+          <div class="text-[11px] font-mono text-ink-muted tabular-nums" id="ttDate"></div>
+          <div class="text-[14px] font-bold font-mono text-accent tabular-nums" id="ttVal"></div>
+          <div class="text-[11px] text-ink-subtle tabular-nums" id="ttSub"></div>
         </div>
+        <svg id="trendSvg" viewBox="0 0 ${W} ${H}" class="w-full h-[210px] overflow-visible">
+          <defs>
+            <linearGradient id="areaGradA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <g class="text-[11px] font-mono fill-ink-subtle" text-anchor="end">${gridHtml}</g>
+          <line id="hoverLine" x1="0" y1="${yTop}" x2="0" y2="${yBase}" stroke="#22D3EE" stroke-opacity="0.35" stroke-dasharray="4 3" style="display:none;" />
+          <path d="${areaD}" fill="url(#areaGradA)" />
+          <path d="${lineD}" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <g id="pointsGroup">
+            ${pts.map((p, i) => {
+              const isHighlight = i === peakIdx || i === pts.length - 1;
+              return `<circle cx="${p.x}" cy="${p.y}" r="${isHighlight ? 4.5 : 2.8}" fill="${isHighlight ? "#22D3EE" : "#121722"}" stroke="#22D3EE" stroke-width="${isHighlight ? 2 : 1.5}" />`;
+            }).join("")}
+          </g>
+          <circle id="activeDot" cx="0" cy="0" r="6" fill="#22D3EE" stroke="#F1F5F9" stroke-width="2" style="display:none;" />
+          <g class="text-[11px] font-mono fill-ink-subtle">${xLabelsHtml}</g>
+        </svg>
       `;
 
-      const box = document.getElementById("ytChartBox");
-      const svg = box.querySelector("svg");
-      const crosshair = document.getElementById("ytCrosshair");
-      const dot = document.getElementById("ytDot");
-      const tooltip = document.getElementById("ytTooltip");
-      const ttDate = document.getElementById("ytTtDate");
-      const ttVal = document.getElementById("ytTtVal");
-      const ttSub = document.getElementById("ytTtSub");
+      const svg = document.getElementById("trendSvg");
+      const tooltip = document.getElementById("chartTooltip");
+      const ttDate = document.getElementById("ttDate");
+      const ttVal = document.getElementById("ttVal");
+      const ttSub = document.getElementById("ttSub");
+      const hoverLine = document.getElementById("hoverLine");
+      const activeDot = document.getElementById("activeDot");
 
       const showAtClientX = (clientX) => {
         const rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
         const relX = ((clientX - rect.left) / rect.width) * W;
-        let nearest = coords[0];
+        let nearest = pts[0];
         let bestDist = Infinity;
-        for (const c of coords) {
-          const dist = Math.abs(c.x - relX);
+        for (const p of pts) {
+          const dist = Math.abs(p.x - relX);
           if (dist < bestDist) {
             bestDist = dist;
-            nearest = c;
+            nearest = p;
           }
         }
-        crosshair.setAttribute("x1", nearest.x.toFixed(1));
-        crosshair.setAttribute("x2", nearest.x.toFixed(1));
-        crosshair.style.display = "block";
-        dot.setAttribute("cx", nearest.x.toFixed(1));
-        dot.setAttribute("cy", nearest.y.toFixed(1));
-        dot.style.display = "block";
+
+        hoverLine.setAttribute("x1", nearest.x);
+        hoverLine.setAttribute("x2", nearest.x);
+        hoverLine.style.display = "block";
+        activeDot.setAttribute("cx", nearest.x);
+        activeDot.setAttribute("cy", nearest.y);
+        activeDot.style.display = "block";
 
         ttDate.textContent = formatZhDate(nearest.d.day);
         ttVal.textContent = `${nearest.d.visitors || 0} 人`;
         ttSub.textContent = `搜尋 ${nearest.d.searches || 0} 次 · 開譜 ${nearest.d.sheet_actions || 0} 次`;
-        tooltip.classList.add("show");
 
-        const pxX = (nearest.x / W) * rect.width;
-        const ttW = tooltip.offsetWidth || 130;
-        const left = Math.min(Math.max(4, pxX - ttW / 2), rect.width - ttW - 4);
-        tooltip.style.left = `${left}px`;
+        const leftPct = Math.min(88, Math.max(12, (nearest.x / W) * 100));
+        const topPct = Math.max(22, (nearest.y / H) * 100 - 4);
+        tooltip.style.left = `${leftPct}%`;
+        tooltip.style.top = `${topPct}%`;
+        tooltip.hidden = false;
       };
 
       const hideTip = () => {
-        crosshair.style.display = "none";
-        dot.style.display = "none";
-        tooltip.classList.remove("show");
+        hoverLine.style.display = "none";
+        activeDot.style.display = "none";
+        tooltip.hidden = true;
       };
 
       svg.addEventListener("mousemove", (e) => showAtClientX(e.clientX));
@@ -547,7 +704,7 @@
       }, { passive: true });
     }
 
-    document.querySelectorAll(".toggle-btn").forEach(btn => {
+    document.querySelectorAll(".toggle-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const pid = btn.dataset.panel;
         expandedState[pid] = !expandedState[pid];
@@ -555,14 +712,19 @@
       });
     });
 
-    document.querySelectorAll(".range-btn").forEach(btn => {
+    document.querySelectorAll(".range-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".range-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll(".range-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", "false");
+          b.className = "range-btn px-3 py-1.5 rounded-md text-[13px] font-medium text-ink-muted hover:text-ink transition-colors";
+        });
+        btn.setAttribute("aria-pressed", "true");
+        btn.className = "range-btn px-3 py-1.5 rounded-md text-[13px] font-semibold bg-surface-elevated text-accent border border-accent/25 shadow-sm transition-colors";
         currentDays = Number(btn.dataset.days) || 30;
         loadAnalytics();
       });
     });
+
     document.getElementById("refreshBtn").addEventListener("click", loadAnalytics);
 
     loadAnalytics();
